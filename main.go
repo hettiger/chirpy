@@ -56,7 +56,13 @@ func main() {
 	args := newArgs()
 	app := newApp(args)
 
-	app.router.Handle("/", http.FileServer(http.Dir("public")))
+	app.router.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Add("Content-Type", "text/plain; charset=utf-8")
+		w.WriteHeader(200)
+		w.Write([]byte("OK"))
+	})
+
+	app.router.Handle("/app/", http.StripPrefix("/app", http.FileServer(http.Dir("public"))))
 
 	fmt.Printf("listen and serve on: http://%s:%d\n", args.displayHost(), args.port)
 	log.Fatal(app.server.ListenAndServe())
