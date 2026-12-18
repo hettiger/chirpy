@@ -31,20 +31,24 @@ func (a args) displayHost() string {
 
 type app struct {
 	args   *args
+	router *http.ServeMux
 	server *http.Server
 }
 
 func newApp(args *args) *app {
+	router := http.NewServeMux()
+
 	return &app{
 		args:   args,
-		server: newServer(args.host, args.port),
+		router: router,
+		server: newServer(args.host, args.port, router),
 	}
 }
 
-func newServer(host string, port uint) *http.Server {
+func newServer(host string, port uint, router *http.ServeMux) *http.Server {
 	return &http.Server{
 		Addr:    fmt.Sprintf("%s:%d", host, port),
-		Handler: http.NewServeMux(),
+		Handler: router,
 	}
 }
 
@@ -52,6 +56,8 @@ func main() {
 	args := newArgs()
 	app := newApp(args)
 
-	fmt.Printf("listen and serve on: http://%s:%d\n", args.displayHost(), app.args.port)
+	app.router.Handle("/", http.FileServer(http.Dir("public")))
+
+	fmt.Printf("listen and serve on: http://%s:%d\n", args.displayHost(), args.port)
 	log.Fatal(app.server.ListenAndServe())
 }
