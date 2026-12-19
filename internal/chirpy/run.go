@@ -7,14 +7,14 @@ import (
 )
 
 func Run(public fs.FS) error {
-	args := newArgs()
+	cfg := newConfig()
 
-	if args.dev {
+	if cfg.dev {
 		public = os.DirFS("public")
 	}
 
-	cfg := newConfig(args, public)
+	s := newServer(cfg, public)
 
-	fmt.Printf("listen and serve on: http://%s:%d\n", args.displayHost(), args.port)
-	return cfg.server.ListenAndServe()
+	fmt.Printf("listen and serve on: http://%s:%d\n", cfg.displayHost(), cfg.port)
+	return s.server.ListenAndServe()
 }

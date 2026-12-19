@@ -1,47 +1,27 @@
 package chirpy
 
-import (
-	"fmt"
-	"io/fs"
-	"net/http"
-	"sync/atomic"
-)
+import "flag"
 
 type config struct {
-	args   *args
-	api    *apiConfig
-	app    *appConfig
-	router *http.ServeMux
-	server *http.Server
+	host string
+	port uint
+	dev  bool
 }
 
-type apiConfig struct {
-	fileserverHits atomic.Int32
-}
-
-type appConfig struct {
-	public fs.FS
-}
-
-func newConfig(args *args, public fs.FS) *config {
-	router := http.NewServeMux()
-
-	cfg := &config{
-		args:   args,
-		api:    &apiConfig{},
-		app:    &appConfig{public: public},
-		router: router,
-		server: newServer(args.host, args.port, router),
-	}
-
-	cfg.registerRoutes()
-
+func newConfig() *config {
+	cfg := &config{}
+	flag.StringVar(&cfg.host, "host", "", "host to listen on")
+	flag.UintVar(&cfg.port, "port", 8080, "port to listen on")
+	flag.BoolVar(&cfg.dev, "dev", false, "serve public/ from disk instead of the embedded copy")
+	flag.Parse()
 	return cfg
 }
 
-func newServer(host string, port uint, router *http.ServeMux) *http.Server {
-	return &http.Server{
-		Addr:    fmt.Sprintf("%s:%d", host, port),
-		Handler: router,
+func (a config) displayHost() string {
+	switch a.host {
+	case "":
+		return "localhost"
+	default:
+		return a.host
 	}
 }
