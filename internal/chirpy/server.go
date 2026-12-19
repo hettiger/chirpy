@@ -3,6 +3,7 @@ package chirpy
 import (
 	"fmt"
 	"io/fs"
+	"log"
 	"net/http"
 	"os"
 	"sync/atomic"
@@ -14,6 +15,7 @@ type server struct {
 	public    fs.FS
 	router    *http.ServeMux
 	server    *http.Server
+	logger    *log.Logger
 	state     state
 }
 
@@ -30,6 +32,7 @@ func newServer(args config, templates, public fs.FS) *server {
 		public:    public,
 		router:    router,
 		server:    newHttpServer(args.host, args.port, router),
+		logger:    log.Default(),
 		state:     state{},
 	}
 
