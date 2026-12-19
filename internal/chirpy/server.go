@@ -8,35 +8,31 @@ import (
 )
 
 type server struct {
-	config     *config
-	state      *state
-	filesystem *filesystem
-	router     *http.ServeMux
-	server     *http.Server
+	config config
+	public fs.FS
+	router *http.ServeMux
+	server *http.Server
+	state  state
 }
 
 type state struct {
 	fileserverHits atomic.Int32
 }
 
-type filesystem struct {
-	public fs.FS
-}
-
-func newServer(args *config, public fs.FS) *server {
+func newServer(args config, public fs.FS) *server {
 	router := http.NewServeMux()
 
-	s := &server{
-		config:     args,
-		state:      &state{},
-		filesystem: &filesystem{public: public},
-		router:     router,
-		server:     newHttpServer(args.host, args.port, router),
+	srv := &server{
+		config: args,
+		public: public,
+		router: router,
+		server: newHttpServer(args.host, args.port, router),
+		state:  state{},
 	}
 
-	s.registerRoutes()
+	srv.registerRoutes()
 
-	return s
+	return srv
 }
 
 func newHttpServer(host string, port uint, router *http.ServeMux) *http.Server {

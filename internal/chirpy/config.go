@@ -8,8 +8,8 @@ type config struct {
 	dev  bool
 }
 
-func newConfig() *config {
-	cfg := &config{}
+func newConfig() config {
+	cfg := config{}
 	flag.StringVar(&cfg.host, "host", "", "host to listen on")
 	flag.UintVar(&cfg.port, "port", 8080, "port to listen on")
 	flag.BoolVar(&cfg.dev, "dev", false, "serve public/ from disk instead of the embedded copy")
@@ -17,11 +17,11 @@ func newConfig() *config {
 	return cfg
 }
 
-func (a config) displayHost() string {
-	switch a.host {
+func (cfg config) displayHost() string {
+	switch cfg.host {
 	case "":
 		return "localhost"
 	default:
-		return a.host
+		return cfg.host
 	}
 }

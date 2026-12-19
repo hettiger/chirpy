@@ -1,9 +1,9 @@
 package chirpy
 
-func (s *server) registerRoutes() {
-	s.router.HandleFunc("GET /api/healthz", s.handleHealthz)
-	s.router.HandleFunc("GET /api/metrics", s.handleMetrics)
-	s.router.HandleFunc("POST /api/reset", s.handleReset)
+func (srv *server) registerRoutes() {
+	srv.router.HandleFunc("GET /api/healthz", srv.handleHealthz)
+	srv.router.HandleFunc("GET /api/metrics", srv.handleMetrics)
+	srv.router.HandleFunc("POST /api/reset", srv.handleReset)
 
-	s.router.Handle("/app/", s.middlewareMetricsInc(s.handlerPublicFS()))
+	srv.router.Handle("/app/", srv.middlewareMetricsInc(srv.handlerPublicFS()))
 }

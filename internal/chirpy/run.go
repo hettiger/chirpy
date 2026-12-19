@@ -13,8 +13,8 @@ func Run(public fs.FS) error {
 		public = os.DirFS("public")
 	}
 
-	s := newServer(cfg, public)
+	srv := newServer(cfg, public)
 
 	fmt.Printf("listen and serve on: http://%s:%d\n", cfg.displayHost(), cfg.port)
-	return s.server.ListenAndServe()
+	return srv.server.ListenAndServe()
 }
