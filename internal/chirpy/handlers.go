@@ -17,7 +17,7 @@ func (srv *server) handleValidateChirp(w http.ResponseWriter, r *http.Request) {
 	}
 
 	type response struct {
-		Valid bool `json:"valid"`
+		CleanedBody string `json:"cleaned_body"`
 	}
 
 	params, err := decodeRequestBody[parameters](r, srv.logger)
@@ -32,7 +32,7 @@ func (srv *server) handleValidateChirp(w http.ResponseWriter, r *http.Request) {
 	}
 
 	srv.respondWithJSON(w, http.StatusOK, response{
-		Valid: true,
+		CleanedBody: cleanProfanity(params.Body),
 	})
 }
 

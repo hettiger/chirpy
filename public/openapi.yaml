@@ -53,6 +53,16 @@ paths:
                 summary: Valid
                 value:
                   body: Hello, World!
+              forbiddenWord:
+                summary: Kerfuffle opinion
+                description: "The word kerfuffle is not allowed and must be replaced with 4 asterisks: ****."
+                value:
+                  body: This is a kerfuffle opinion I need to share with the world
+              capitalizedForbiddenWord:
+                summary: SHARBERT opinion
+                description: "The word SHARBERT is not allowed and must be replaced with 4 asterisks: ****."
+                value:
+                  body: This is a SHARBERT opinion I need to share with the world
               tooLong:
                 summary: Too long
                 value:
@@ -72,9 +82,9 @@ paths:
               schema:
                 type: object
                 properties:
-                  valid:
-                    type: boolean
-                    example: true
+                  cleaned_body:
+                    type: string
+                    example: This is a **** opinion I need to share with the world
         "400":
           description: Bad request
           content:
