@@ -1,4 +1,4 @@
-package app
+package chirpy
 
 import (
 	"fmt"
@@ -13,8 +13,8 @@ func Run(public fs.FS) error {
 		public = os.DirFS("public")
 	}
 
-	a := newApp(args, public)
+	cfg := newConfig(args, public)
 
 	fmt.Printf("listen and serve on: http://%s:%d\n", args.displayHost(), args.port)
-	return a.server.ListenAndServe()
+	return cfg.server.ListenAndServe()
 }

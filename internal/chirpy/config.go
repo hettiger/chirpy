@@ -1,4 +1,4 @@
-package app
+package chirpy
 
 import (
 	"fmt"
@@ -7,26 +7,36 @@ import (
 	"sync/atomic"
 )
 
-type app struct {
-	args           *args
-	public         fs.FS
-	router         *http.ServeMux
-	server         *http.Server
+type config struct {
+	args   *args
+	api    *apiConfig
+	app    *appConfig
+	router *http.ServeMux
+	server *http.Server
+}
+
+type apiConfig struct {
 	fileserverHits atomic.Int32
 }
 
-func newApp(args *args, public fs.FS) *app {
+type appConfig struct {
+	public fs.FS
+}
+
+func newConfig(args *args, public fs.FS) *config {
 	router := http.NewServeMux()
 
-	a := &app{
+	cfg := &config{
 		args:   args,
-		public: public,
+		api:    &apiConfig{},
+		app:    &appConfig{public: public},
 		router: router,
 		server: newServer(args.host, args.port, router),
 	}
-	a.registerRoutes()
 
-	return a
+	cfg.registerRoutes()
+
+	return cfg
 }
 
 func newServer(host string, port uint, router *http.ServeMux) *http.Server {

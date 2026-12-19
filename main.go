@@ -5,7 +5,7 @@ import (
 	"io/fs"
 	"log"
 
-	"github.com/hettiger/chirpy/internal/app"
+	"github.com/hettiger/chirpy/internal/chirpy"
 )
 
 //go:embed all:public
@@ -17,5 +17,5 @@ func main() {
 		log.Fatal(err)
 	}
 
-	log.Fatal(app.Run(public))
+	log.Fatal(chirpy.Run(public))
 }
