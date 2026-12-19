@@ -1,7 +1,6 @@
 package chirpy
 
 import (
-	"fmt"
 	"net/http"
 )
 
@@ -12,9 +11,13 @@ func (srv *server) handleHealthz(w http.ResponseWriter, r *http.Request) {
 }
 
 func (srv *server) handleMetrics(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-	w.WriteHeader(http.StatusOK)
-	fmt.Fprintf(w, "Hits: %d", srv.state.fileserverHits.Load())
+	type data struct {
+		Hits int32
+	}
+
+	srv.renderTemplate(w, http.StatusOK, "metrics.html", data{
+		Hits: srv.state.fileserverHits.Load(),
+	})
 }
 
 func (srv *server) handleReset(w http.ResponseWriter, r *http.Request) {

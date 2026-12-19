@@ -12,7 +12,7 @@ func newConfig() config {
 	cfg := config{}
 	flag.StringVar(&cfg.host, "host", "", "host to listen on")
 	flag.UintVar(&cfg.port, "port", 8080, "port to listen on")
-	flag.BoolVar(&cfg.dev, "dev", false, "serve public/ from disk instead of the embedded copy")
+	flag.BoolVar(&cfg.dev, "dev", false, "serve templates/ and public/ from disk instead of the embedded copy")
 	flag.Parse()
 	return cfg
 }

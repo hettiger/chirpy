@@ -8,14 +8,22 @@ import (
 	"github.com/hettiger/chirpy/internal/chirpy"
 )
 
+//go:embed templates
+var embeddedTemplates embed.FS
+
 //go:embed all:public
-var embedded embed.FS
+var embeddedPublic embed.FS
 
 func main() {
-	public, err := fs.Sub(embedded, "public")
+	templates, err := fs.Sub(embeddedTemplates, "templates")
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	log.Fatal(chirpy.Run(public))
+	public, err := fs.Sub(embeddedPublic, "public")
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Fatal(chirpy.Run(templates, public))
 }
