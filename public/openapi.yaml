@@ -1,0 +1,152 @@
+openapi: 3.1.0
+info:
+  title: Chirpy
+  description: |
+    Chirpy API Specification
+  version: 0.0.0
+servers:
+  - url: http://localhost:8080
+    description: Default server
+tags:
+  - name: api
+    description: API operations
+  - name: admin
+    description: Admin operations
+  - name: app
+    description: App operations
+paths:
+  /api/healthz:
+    get:
+      operationId: healthz
+      summary: Get health status
+      tags:
+        - api
+      responses:
+        "200":
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: "OK"
+  /api/validate_chirp:
+    post:
+      operationId: validate-chirp
+      summary: Validate chirp
+      tags:
+        - api
+      requestBody:
+        description: JSON payload
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                body:
+                  description: Chirp message body
+                  type: string
+                  example: Hello, World!
+              required:
+                - body
+            examples:
+              helloWorld:
+                summary: Valid
+                value:
+                  body: Hello, World!
+              tooLong:
+                summary: Too long
+                value:
+                  body: |
+                    Lorem ipsum dolor sit amet, consectetur adipiscing elit,
+                    sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+                    Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi
+                    ut aliquip ex ea commodo consequat.
+              unexpectedString:
+                summary: Unexpected string
+                value: Unexpected string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  valid:
+                    type: boolean
+                    example: true
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Chirp is too long"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: Something went wrong
+
+  /admin/metrics:
+    get:
+      operationId: metrics
+      summary: Get metrics
+      tags:
+        - admin
+      responses:
+        "200":
+          description: OK
+          content:
+            text/html:
+              schema:
+                type: string
+  /admin/reset:
+    post:
+      operationId: reset
+      summary: Reset metrics
+      tags:
+        - admin
+      responses:
+        "200":
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: OK
+
+  /app/index.html:
+    get:
+      operationId: index
+      summary: Get index page
+      tags:
+        - app
+      responses:
+        "200":
+          description: OK
+          content:
+            text/html:
+              schema:
+                type: string
+  /app/openapi.html:
+    get:
+      operationId: openapi
+      summary: Get OpenAPI page
+      tags:
+        - app
+      responses:
+        "200":
+          description: OK
+          content:
+            text/html:
+              schema:
+                type: string

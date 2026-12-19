@@ -3,9 +3,10 @@ package chirpy
 import "flag"
 
 type config struct {
-	host string
-	port uint
-	dev  bool
+	host        string
+	port        uint
+	dev         bool
+	chirpMaxLen int
 }
 
 func newConfig() config {
@@ -13,6 +14,7 @@ func newConfig() config {
 	flag.StringVar(&cfg.host, "host", "", "host to listen on")
 	flag.UintVar(&cfg.port, "port", 8080, "port to listen on")
 	flag.BoolVar(&cfg.dev, "dev", false, "serve templates/ and public/ from disk instead of the embedded copy")
+	flag.IntVar(&cfg.chirpMaxLen, "max", 140, "max length of a chirp")
 	flag.Parse()
 	return cfg
 }

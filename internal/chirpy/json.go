@@ -1,0 +1,45 @@
+package chirpy
+
+import (
+	"bytes"
+	"encoding/json"
+	"log"
+	"net/http"
+)
+
+func decodeRequestBody[T any](r *http.Request, l *log.Logger) (T, error) {
+	decoder := json.NewDecoder(r.Body)
+	var params T
+	err := decoder.Decode(&params)
+	if err != nil {
+		l.Printf("error decoding request parameters: %s", err)
+	}
+	return params, err
+}
+
+func (srv *server) respondWithError(w http.ResponseWriter, status int, message string) {
+	type resError struct {
+		Error string `json:"error"`
+	}
+
+	srv.respondWithJSON(w, status, resError{
+		Error: message,
+	})
+}
+
+func (srv *server) respondWithJSON(w http.ResponseWriter, status int, data any) {
+	var ob bytes.Buffer
+	encoder := json.NewEncoder(&ob)
+
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+
+	if err := encoder.Encode(data); err != nil {
+		srv.logger.Printf("error encoding response: %s", err)
+		w.WriteHeader(http.StatusInternalServerError)
+		w.Write([]byte(`{"error":"Something went wrong"}`))
+		return
+	}
+
+	w.WriteHeader(status)
+	ob.WriteTo(w)
+}

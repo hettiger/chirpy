@@ -31,7 +31,7 @@ func newServer(args config, templates, public fs.FS) *server {
 		templates: templates,
 		public:    public,
 		router:    router,
-		server:    newHttpServer(args.host, args.port, router),
+		server:    newHTTPServer(args.host, args.port, router),
 		logger:    log.Default(),
 		state:     state{},
 	}
@@ -41,7 +41,7 @@ func newServer(args config, templates, public fs.FS) *server {
 	return srv
 }
 
-func newHttpServer(host string, port uint, router *http.ServeMux) *http.Server {
+func newHTTPServer(host string, port uint, router *http.ServeMux) *http.Server {
 	return &http.Server{
 		Addr:    fmt.Sprintf("%s:%d", host, port),
 		Handler: router,
