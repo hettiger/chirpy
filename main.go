@@ -1,14 +1,21 @@
 package main
 
 import (
-	"fmt"
+	"embed"
+	"io/fs"
 	"log"
+
+	"github.com/hettiger/chirpy/internal/app"
 )
 
-func main() {
-	args := newArgs()
-	app := newApp(args)
+//go:embed all:public
+var embedded embed.FS
 
-	fmt.Printf("listen and serve on: http://%s:%d\n", args.displayHost(), args.port)
-	log.Fatal(app.server.ListenAndServe())
+func main() {
+	public, err := fs.Sub(embedded, "public")
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Fatal(app.Run(public))
 }

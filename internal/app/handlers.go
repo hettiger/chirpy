@@ -1,4 +1,4 @@
-package main
+package app
 
 import (
 	"fmt"
@@ -23,4 +23,8 @@ func (a *app) handleReset(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 	w.WriteHeader(http.StatusOK)
 	w.Write([]byte("OK"))
+}
+
+func (a *app) handlerPublicFS() http.Handler {
+	return http.StripPrefix("/app", http.FileServerFS(a.public))
 }
