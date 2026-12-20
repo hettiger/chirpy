@@ -29,10 +29,10 @@ paths:
               schema:
                 type: string
               example: "OK"
-  /api/validate_chirp:
+  /api/chirps:
     post:
-      operationId: validate-chirp
-      summary: Validate chirp
+      operationId: create-chirp
+      summary: Create a chirp
       tags:
         - api
       requestBody:
@@ -40,51 +40,14 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              properties:
-                body:
-                  description: Chirp message body
-                  type: string
-                  example: Hello, World!
-              required:
-                - body
-            examples:
-              helloWorld:
-                summary: Valid
-                value:
-                  body: Hello, World!
-              forbiddenWord:
-                summary: Kerfuffle opinion
-                description: "The word kerfuffle is not allowed and must be replaced with 4 asterisks: ****."
-                value:
-                  body: This is a kerfuffle opinion I need to share with the world
-              capitalizedForbiddenWord:
-                summary: SHARBERT opinion
-                description: "The word SHARBERT is not allowed and must be replaced with 4 asterisks: ****."
-                value:
-                  body: This is a SHARBERT opinion I need to share with the world
-              tooLong:
-                summary: Too long
-                value:
-                  body: |
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit,
-                    sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
-                    Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi
-                    ut aliquip ex ea commodo consequat.
-              unexpectedString:
-                summary: Unexpected string
-                value: Unexpected string
+              $ref: "#/components/schemas/chirp"
       responses:
-        "200":
+        "201":
           description: OK
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  cleaned_body:
-                    type: string
-                    example: This is a **** opinion I need to share with the world
+                $ref: "#/components/schemas/chirp"
         "400":
           description: Bad request
           content:
@@ -108,10 +71,7 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              properties:
-                email:
-                  $ref: "#/components/schemas/user/properties/email"
+              $ref: "#/components/schemas/user"
       responses:
         "201":
           description: Created
@@ -208,22 +168,57 @@ components:
         error:
           type: string
           example: Something went wrong
-    user:
+    resource:
       type: object
+      required:
+        - id
+        - created_at
+        - updated_at
       properties:
         id:
           type: string
-          description: UUID that identifies the user
+          format: uuid
+          description: ID of this resource
           example: 50746277-23c6-4d85-a890-564c0044c2fb
+          readOnly: true
         created_at:
           type: string
-          description: Timestamp when the user was first created
+          format: date-time
+          description: Timestamp when the resource was first created
           example: 2021-07-07T00:00:00Z
+          readOnly: true
         updated_at:
           type: string
-          description: Timestamp when the user was last updated
+          format: date-time
+          description: Timestamp when the resource was last updated
           example: 2021-07-07T00:00:00Z
-        email:
-          type: string
-          description: The users email address
-          example: user@example.com
+          readOnly: true
+    user:
+      allOf:
+        - $ref: "#/components/schemas/resource"
+        - type: object
+          required:
+            - email
+          properties:
+            email:
+              type: string
+              format: idn-email
+              description: The users email address
+              example: user@example.com
+    chirp:
+      allOf:
+        - $ref: "#/components/schemas/resource"
+        - type: object
+          required:
+            - body
+            - user_id
+          properties:
+            body:
+              description: Chirp message body
+              type: string
+              example: Hello, World!
+            user_id:
+              type: string
+              format: uuid
+              description: ID of the user who created the chirp
+              example: 50746277-23c6-4d85-a890-564c0044c2fb

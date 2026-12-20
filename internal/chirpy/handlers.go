@@ -3,10 +3,12 @@ package chirpy
 import (
 	"errors"
 	"net/http"
+	"strings"
 	"time"
 	"unicode/utf8"
 
 	"github.com/google/uuid"
+	"github.com/hettiger/chirpy/internal/database"
 	"github.com/lib/pq"
 )
 
@@ -16,13 +18,18 @@ func (srv *server) handleHealthz(w http.ResponseWriter, r *http.Request) {
 	w.Write([]byte("OK"))
 }
 
-func (srv *server) handleValidateChirp(w http.ResponseWriter, r *http.Request) {
+func (srv *server) handleCreateChirp(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
-		Body string `json:"body"`
+		Body   string    `json:"body"`
+		UserID uuid.UUID `json:"user_id"`
 	}
 
 	type response struct {
-		CleanedBody string `json:"cleaned_body"`
+		ID        uuid.UUID `json:"id"`
+		CreatedAt time.Time `json:"created_at"`
+		UpdatedAt time.Time `json:"updated_at"`
+		Body      string    `json:"body"`
+		UserID    uuid.UUID `json:"user_id"`
 	}
 
 	params, err := decodeRequestBody[parameters](r, srv.logger)
@@ -31,13 +38,44 @@ func (srv *server) handleValidateChirp(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if utf8.RuneCountInString(params.Body) > srv.config.chirpMaxLen {
+	cleanedBody := strings.TrimSpace(cleanProfanity(params.Body))
+
+	if cleanedBody == "" {
+		srv.respondWithError(w, http.StatusBadRequest, "Chirp body must not be empty")
+		return
+	}
+
+	if utf8.RuneCountInString(cleanedBody) > srv.config.chirpMaxLen {
 		srv.respondWithError(w, http.StatusBadRequest, "Chirp is too long")
 		return
 	}
 
-	srv.respondWithJSON(w, http.StatusOK, response{
-		CleanedBody: cleanProfanity(params.Body),
+	if params.UserID == uuid.Nil {
+		srv.respondWithError(w, http.StatusBadRequest, "Invalid user ID")
+		return
+	}
+
+	chirp, err := srv.database.CreateChirp(r.Context(), database.CreateChirpParams{
+		Body:   cleanedBody,
+		UserID: params.UserID,
+	})
+	if err != nil {
+		var pqErr *pq.Error
+		if errors.As(err, &pqErr) && pqErr.Code.Name() == "foreign_key_violation" {
+			srv.respondWithError(w, http.StatusBadRequest, "User does not exist")
+		} else {
+			srv.logger.Printf("error creating chirp: %s", err)
+			srv.respondWithError(w, http.StatusInternalServerError, "Something went wrong")
+		}
+		return
+	}
+
+	srv.respondWithJSON(w, http.StatusCreated, response{
+		ID:        chirp.ID,
+		CreatedAt: chirp.CreatedAt,
+		UpdatedAt: chirp.UpdatedAt,
+		Body:      chirp.Body,
+		UserID:    chirp.UserID,
 	})
 }
 
@@ -47,7 +85,7 @@ func (srv *server) handleCreateUser(w http.ResponseWriter, r *http.Request) {
 	}
 
 	type response struct {
-		Id        uuid.UUID `json:"id"`
+		ID        uuid.UUID `json:"id"`
 		CreatedAt time.Time `json:"created_at"`
 		UpdatedAt time.Time `json:"updated_at"`
 		Email     string    `json:"email"`
@@ -72,7 +110,7 @@ func (srv *server) handleCreateUser(w http.ResponseWriter, r *http.Request) {
 	}
 
 	srv.respondWithJSON(w, http.StatusCreated, response{
-		Id:        user.ID,
+		ID:        user.ID,
 		CreatedAt: user.CreatedAt,
 		UpdatedAt: user.UpdatedAt,
 		Email:     user.Email,

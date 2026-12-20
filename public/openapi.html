@@ -1,13 +1,19 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chirpy API Reference</title>
 </head>
 <body>
-  <div id="swagger"></div>
-  <script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
-  <script>
-    SwaggerUIBundle({ url: "openapi.yaml", dom_id: "#swagger" });
+  <div id="app"></div>
+
+  <script type="module">
+    import { createApiReference } from "https://cdn.jsdelivr.net/npm/@scalar/api-reference/esm.js";
+
+    createApiReference("#app", {
+      url: "openapi.yaml",
+    });
   </script>
 </body>
 </html>
