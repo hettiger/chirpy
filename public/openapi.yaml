@@ -8,19 +8,23 @@ servers:
   - url: http://localhost:8080
     description: Default server
 tags:
-  - name: api
-    description: API operations
+  - name: health
+    description: Health
+  - name: chirps
+    description: Chirps
+  - name: users
+    description: Users
   - name: admin
-    description: Admin operations
+    description: Admin
   - name: app
-    description: App operations
+    description: App
 paths:
   /api/healthz:
     get:
       operationId: healthz
       summary: Get health status
       tags:
-        - api
+        - health
       responses:
         "200":
           description: OK
@@ -31,10 +35,10 @@ paths:
               example: "OK"
   /api/chirps:
     get:
-      operationId: get-chirps
+      operationId: getChirps
       summary: Get all chirps
       tags:
-        - api
+        - chirps
       responses:
         "200":
           description: OK
@@ -43,80 +47,58 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/chirp"
+                  $ref: "#/components/schemas/Chirp"
         "500":
-          description: Internal server error
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/error"
+          $ref: "#/components/responses/InternalServerError"
     post:
-      operationId: create-chirp
+      operationId: createChirp
       summary: Create a chirp
       tags:
-        - api
+        - chirps
       requestBody:
         description: JSON payload
+        required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/chirp"
-      responses:
-        "201":
-          description: OK
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/chirp"
-        "400":
-          description: Bad request
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/error"
-        "500":
-          description: Internal server error
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/error"
-  /api/users:
-    post:
-      operationId: create-user
-      summary: Create user
-      tags:
-        - api
-      requestBody:
-        description: Create a user
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/user"
+              $ref: "#/components/schemas/Chirp"
       responses:
         "201":
           description: Created
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/user"
+                $ref: "#/components/schemas/Chirp"
         "400":
-          description: Bad request
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/error"
-        "409":
-          description: Conflict
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/error"
+          $ref: "#/components/responses/BadRequestError"
         "500":
-          description: Internal server error
+          $ref: "#/components/responses/InternalServerError"
+  /api/users:
+    post:
+      operationId: createUser
+      summary: Create user
+      tags:
+        - users
+      requestBody:
+        description: Create a user
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/User"
+      responses:
+        "201":
+          description: Created
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/error"
+                $ref: "#/components/schemas/User"
+        "400":
+          $ref: "#/components/responses/BadRequestError"
+        "409":
+          $ref: "#/components/responses/ConflictError"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
 
   /admin/metrics:
     get:
@@ -182,13 +164,15 @@ paths:
 
 components:
   schemas:
-    error:
+    Error:
       type: object
+      required:
+        - error
       properties:
         error:
           type: string
           example: Something went wrong
-    resource:
+    Resource:
       type: object
       required:
         - id
@@ -213,21 +197,21 @@ components:
           description: Timestamp when the resource was last updated
           example: 2021-07-07T00:00:00Z
           readOnly: true
-    user:
+    User:
       allOf:
-        - $ref: "#/components/schemas/resource"
+        - $ref: "#/components/schemas/Resource"
         - type: object
           required:
             - email
           properties:
             email:
               type: string
-              format: idn-email
+              format: email
               description: The users email address
               example: user@example.com
-    chirp:
+    Chirp:
       allOf:
-        - $ref: "#/components/schemas/resource"
+        - $ref: "#/components/schemas/Resource"
         - type: object
           required:
             - body
@@ -237,8 +221,35 @@ components:
               description: Chirp message body
               type: string
               example: Hello, World!
+              minLength: 1
+              maxLength: 140
             user_id:
               type: string
               format: uuid
               description: ID of the user who created the chirp
               example: 50746277-23c6-4d85-a890-564c0044c2fb
+  responses:
+    BadRequestError:
+      description: Bad request error
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    ConflictError:
+      description: Conflict error
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    ForbiddenError:
+      description: Forbidden error
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    InternalServerError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
