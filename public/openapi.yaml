@@ -49,7 +49,7 @@ paths:
                 items:
                   $ref: "#/components/schemas/Chirp"
         "500":
-          $ref: "#/components/responses/InternalServerError"
+          $ref: "#/components/responses/500"
     post:
       operationId: createChirp
       summary: Create a chirp
@@ -70,9 +70,30 @@ paths:
               schema:
                 $ref: "#/components/schemas/Chirp"
         "400":
-          $ref: "#/components/responses/BadRequestError"
+          $ref: "#/components/responses/400"
         "500":
-          $ref: "#/components/responses/InternalServerError"
+          $ref: "#/components/responses/500"
+  /api/chirps/{chirpID}:
+    get:
+      operationId: getChirp
+      summary: Get chirp by ID
+      tags:
+        - chirps
+      parameters:
+        - $ref: "#/components/parameters/chirpID"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Chirp"
+        "400":
+          $ref: "#/components/responses/400"
+        "404":
+          $ref: "#/components/responses/404"
+        "500":
+          $ref: "#/components/responses/500"
   /api/users:
     post:
       operationId: createUser
@@ -94,11 +115,11 @@ paths:
               schema:
                 $ref: "#/components/schemas/User"
         "400":
-          $ref: "#/components/responses/BadRequestError"
+          $ref: "#/components/responses/400"
         "409":
-          $ref: "#/components/responses/ConflictError"
+          $ref: "#/components/responses/409"
         "500":
-          $ref: "#/components/responses/InternalServerError"
+          $ref: "#/components/responses/500"
 
   /admin/metrics:
     get:
@@ -163,6 +184,15 @@ paths:
                 type: string
 
 components:
+  parameters:
+    chirpID:
+      in: path
+      name: chirpID
+      schema:
+        type: string
+        format: uuid
+      required: true
+      description: Chirp ID
   schemas:
     Error:
       type: object
@@ -229,25 +259,31 @@ components:
               description: ID of the user who created the chirp
               example: 50746277-23c6-4d85-a890-564c0044c2fb
   responses:
-    BadRequestError:
+    "400":
       description: Bad request error
       content:
         application/json:
           schema:
             $ref: "#/components/schemas/Error"
-    ConflictError:
-      description: Conflict error
+    "404":
+      description: Not found error
       content:
         application/json:
           schema:
             $ref: "#/components/schemas/Error"
-    ForbiddenError:
+    "403":
       description: Forbidden error
       content:
         application/json:
           schema:
             $ref: "#/components/schemas/Error"
-    InternalServerError:
+    "409":
+      description: Conflict error
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    "500":
       description: Internal server error
       content:
         application/json:

@@ -1,6 +1,7 @@
 package chirpy
 
 import (
+	"database/sql"
 	"errors"
 	"net/http"
 	"strings"
@@ -26,6 +27,27 @@ func (srv *server) handleGetChirps(w http.ResponseWriter, r *http.Request) {
 	}
 
 	srv.respondWithJSON(w, http.StatusOK, newChirpsFromDB(chirps))
+}
+
+func (srv *server) handleGetChirp(w http.ResponseWriter, r *http.Request) {
+	id, err := uuid.Parse(r.PathValue("chirpID"))
+	if err != nil {
+		srv.respondWithError(w, http.StatusBadRequest, "Invalid chirp ID")
+		return
+	}
+
+	chirp, err := srv.database.GetChirp(r.Context(), id)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			srv.respondWithError(w, http.StatusNotFound, "Chirp does not exist")
+		} else {
+			srv.logger.Printf("error getting chirp: %s", err)
+			srv.respondWithInternalServerError(w)
+		}
+		return
+	}
+
+	srv.respondWithJSON(w, http.StatusOK, newChirpFromDB(chirp))
 }
 
 func (srv *server) handleCreateChirp(w http.ResponseWriter, r *http.Request) {

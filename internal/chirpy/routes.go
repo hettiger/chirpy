@@ -4,6 +4,7 @@ func (srv *server) registerRoutes() {
 	srv.router.HandleFunc("GET /api/healthz", srv.handleHealthz)
 
 	srv.router.HandleFunc("GET /api/chirps", srv.handleGetChirps)
+	srv.router.HandleFunc("GET /api/chirps/{chirpID}", srv.handleGetChirp)
 	srv.router.HandleFunc("POST /api/chirps", srv.handleCreateChirp)
 
 	srv.router.HandleFunc("POST /api/users", srv.handleCreateUser)
