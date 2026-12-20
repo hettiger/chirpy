@@ -1,8 +1,7 @@
 openapi: 3.1.0
 info:
   title: Chirpy
-  description: |
-    Chirpy API Specification
+  description: Chirpy API Specification
   version: 0.0.0
 servers:
   - url: http://localhost:8080
@@ -16,8 +15,6 @@ tags:
     description: Users
   - name: admin
     description: Admin
-  - name: app
-    description: App
 paths:
   /api/healthz:
     get:
@@ -120,20 +117,6 @@ paths:
           $ref: "#/components/responses/409"
         "500":
           $ref: "#/components/responses/500"
-
-  /admin/metrics:
-    get:
-      operationId: metrics
-      summary: Get metrics
-      tags:
-        - admin
-      responses:
-        "200":
-          description: OK
-          content:
-            text/html:
-              schema:
-                type: string
   /admin/reset:
     post:
       operationId: reset
@@ -155,33 +138,6 @@ paths:
               schema:
                 type: string
                 example: Forbidden
-
-  /app/index.html:
-    get:
-      operationId: index
-      summary: Get index page
-      tags:
-        - app
-      responses:
-        "200":
-          description: OK
-          content:
-            text/html:
-              schema:
-                type: string
-  /app/openapi.html:
-    get:
-      operationId: openapi
-      summary: Get OpenAPI page
-      tags:
-        - app
-      responses:
-        "200":
-          description: OK
-          content:
-            text/html:
-              schema:
-                type: string
 
 components:
   parameters:

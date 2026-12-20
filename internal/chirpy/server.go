@@ -17,6 +17,7 @@ type server struct {
 	database  *database.Queries
 	templates fs.FS
 	public    fs.FS
+	docs      fs.FS
 	router    *http.ServeMux
 	server    *http.Server
 	logger    *log.Logger
@@ -27,7 +28,7 @@ type state struct {
 	fileserverHits atomic.Int32
 }
 
-func newServer(cfg config, db *database.Queries, templates, public fs.FS) *server {
+func newServer(cfg config, db *database.Queries, templates, public, docs fs.FS) *server {
 	router := http.NewServeMux()
 
 	srv := &server{
@@ -35,6 +36,7 @@ func newServer(cfg config, db *database.Queries, templates, public fs.FS) *serve
 		database:  db,
 		templates: templates,
 		public:    public,
+		docs:      docs,
 		router:    router,
 		server:    newHTTPServer(cfg.host, cfg.port, router),
 		logger:    log.Default(),
@@ -53,12 +55,13 @@ func newHTTPServer(host string, port uint, router *http.ServeMux) *http.Server {
 	}
 }
 
-func Run(templates, public fs.FS) error {
+func Run(templates, public fs.FS, docs fs.FS) error {
 	cfg := newConfig()
 
 	if cfg.dev {
 		templates = os.DirFS("templates")
 		public = os.DirFS("public")
+		docs = os.DirFS("docs")
 	}
 
 	dbURL := os.Getenv("DB_URL")
@@ -69,7 +72,7 @@ func Run(templates, public fs.FS) error {
 	defer db.Close()
 	dbQueries := database.New(db)
 
-	srv := newServer(cfg, dbQueries, templates, public)
+	srv := newServer(cfg, dbQueries, templates, public, docs)
 
 	fmt.Printf("listen and serve on: http://%s:%d\n", cfg.displayHost(), cfg.port)
 	return srv.server.ListenAndServe()

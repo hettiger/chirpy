@@ -16,6 +16,9 @@ var embeddedTemplates embed.FS
 //go:embed all:public
 var embeddedPublic embed.FS
 
+//go:embed docs
+var embeddedDocs embed.FS
+
 func main() {
 	godotenv.Load()
 
@@ -29,5 +32,10 @@ func main() {
 		log.Fatal(err)
 	}
 
-	log.Fatal(chirpy.Run(templates, public))
+	docs, err := fs.Sub(embeddedDocs, "docs")
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Fatal(chirpy.Run(templates, public, docs))
 }

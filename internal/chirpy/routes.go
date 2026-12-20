@@ -1,6 +1,17 @@
 package chirpy
 
+import "net/http"
+
 func (srv *server) registerRoutes() {
+	srv.router.Handle("GET /{$}", http.RedirectHandler("/app", http.StatusTemporaryRedirect))
+
+	srv.router.Handle("GET /docs/", srv.handlerDocsFS())
+
+	srv.router.Handle("/app/", srv.middlewareMetricsInc(srv.handlerPublicFS()))
+
+	srv.router.HandleFunc("GET /admin/metrics", srv.handleMetrics)
+	srv.router.HandleFunc("POST /admin/reset", srv.handleReset)
+
 	srv.router.HandleFunc("GET /api/healthz", srv.handleHealthz)
 
 	srv.router.HandleFunc("GET /api/chirps", srv.handleGetChirps)
@@ -8,9 +19,4 @@ func (srv *server) registerRoutes() {
 	srv.router.HandleFunc("POST /api/chirps", srv.handleCreateChirp)
 
 	srv.router.HandleFunc("POST /api/users", srv.handleCreateUser)
-
-	srv.router.HandleFunc("GET /admin/metrics", srv.handleMetrics)
-	srv.router.HandleFunc("POST /admin/reset", srv.handleReset)
-
-	srv.router.Handle("/app/", srv.middlewareMetricsInc(srv.handlerPublicFS()))
 }

@@ -159,3 +159,7 @@ func (srv *server) handleReset(w http.ResponseWriter, r *http.Request) {
 func (srv *server) handlerPublicFS() http.Handler {
 	return http.StripPrefix("/app", http.FileServerFS(srv.public))
 }
+
+func (srv *server) handlerDocsFS() http.Handler {
+	return http.StripPrefix("/docs", http.FileServerFS(srv.docs))
+}
