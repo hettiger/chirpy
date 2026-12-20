@@ -21,6 +21,10 @@ func (srv *server) respondWithDecodeError(w http.ResponseWriter) {
 	srv.respondWithError(w, http.StatusBadRequest, "Invalid or missing request parameters")
 }
 
+func (srv *server) respondWithInternalServerError(w http.ResponseWriter) {
+	srv.respondWithError(w, http.StatusInternalServerError, "Something went wrong")
+}
+
 func (srv *server) respondWithError(w http.ResponseWriter, status int, message string) {
 	type resError struct {
 		Error string `json:"error"`

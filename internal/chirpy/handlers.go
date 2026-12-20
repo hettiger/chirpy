@@ -4,7 +4,6 @@ import (
 	"errors"
 	"net/http"
 	"strings"
-	"time"
 	"unicode/utf8"
 
 	"github.com/google/uuid"
@@ -18,18 +17,21 @@ func (srv *server) handleHealthz(w http.ResponseWriter, r *http.Request) {
 	w.Write([]byte("OK"))
 }
 
+func (srv *server) handleGetChirps(w http.ResponseWriter, r *http.Request) {
+	chirps, err := srv.database.GetChirps(r.Context())
+	if err != nil {
+		srv.logger.Printf("error getting all chirps: %s", err)
+		srv.respondWithInternalServerError(w)
+		return
+	}
+
+	srv.respondWithJSON(w, http.StatusOK, newChirpsFromDB(chirps))
+}
+
 func (srv *server) handleCreateChirp(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
 		Body   string    `json:"body"`
 		UserID uuid.UUID `json:"user_id"`
-	}
-
-	type response struct {
-		ID        uuid.UUID `json:"id"`
-		CreatedAt time.Time `json:"created_at"`
-		UpdatedAt time.Time `json:"updated_at"`
-		Body      string    `json:"body"`
-		UserID    uuid.UUID `json:"user_id"`
 	}
 
 	params, err := decodeRequestBody[parameters](r, srv.logger)
@@ -65,30 +67,17 @@ func (srv *server) handleCreateChirp(w http.ResponseWriter, r *http.Request) {
 			srv.respondWithError(w, http.StatusBadRequest, "User does not exist")
 		} else {
 			srv.logger.Printf("error creating chirp: %s", err)
-			srv.respondWithError(w, http.StatusInternalServerError, "Something went wrong")
+			srv.respondWithInternalServerError(w)
 		}
 		return
 	}
 
-	srv.respondWithJSON(w, http.StatusCreated, response{
-		ID:        chirp.ID,
-		CreatedAt: chirp.CreatedAt,
-		UpdatedAt: chirp.UpdatedAt,
-		Body:      chirp.Body,
-		UserID:    chirp.UserID,
-	})
+	srv.respondWithJSON(w, http.StatusCreated, newChirpFromDB(chirp))
 }
 
 func (srv *server) handleCreateUser(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
 		Email string `json:"email"`
-	}
-
-	type response struct {
-		ID        uuid.UUID `json:"id"`
-		CreatedAt time.Time `json:"created_at"`
-		UpdatedAt time.Time `json:"updated_at"`
-		Email     string    `json:"email"`
 	}
 
 	params, err := decodeRequestBody[parameters](r, srv.logger)
@@ -104,17 +93,12 @@ func (srv *server) handleCreateUser(w http.ResponseWriter, r *http.Request) {
 			srv.respondWithError(w, http.StatusConflict, "A user with this email does already exist")
 		} else {
 			srv.logger.Printf("error creating user: %s", err)
-			srv.respondWithError(w, http.StatusInternalServerError, "Something went wrong")
+			srv.respondWithInternalServerError(w)
 		}
 		return
 	}
 
-	srv.respondWithJSON(w, http.StatusCreated, response{
-		ID:        user.ID,
-		CreatedAt: user.CreatedAt,
-		UpdatedAt: user.UpdatedAt,
-		Email:     user.Email,
-	})
+	srv.respondWithJSON(w, http.StatusCreated, newUserFromDB(user))
 }
 
 func (srv *server) handleMetrics(w http.ResponseWriter, r *http.Request) {

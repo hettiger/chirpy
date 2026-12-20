@@ -30,6 +30,26 @@ paths:
                 type: string
               example: "OK"
   /api/chirps:
+    get:
+      operationId: get-chirps
+      summary: Get all chirps
+      tags:
+        - api
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/chirp"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/error"
     post:
       operationId: create-chirp
       summary: Create a chirp
