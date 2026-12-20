@@ -1,16 +1,20 @@
 package chirpy
 
 import (
+	"database/sql"
 	"fmt"
 	"io/fs"
 	"log"
 	"net/http"
 	"os"
 	"sync/atomic"
+
+	"github.com/hettiger/chirpy/internal/database"
 )
 
 type server struct {
 	config    config
+	database  *database.Queries
 	templates fs.FS
 	public    fs.FS
 	router    *http.ServeMux
@@ -23,15 +27,16 @@ type state struct {
 	fileserverHits atomic.Int32
 }
 
-func newServer(args config, templates, public fs.FS) *server {
+func newServer(cfg config, db *database.Queries, templates, public fs.FS) *server {
 	router := http.NewServeMux()
 
 	srv := &server{
-		config:    args,
+		config:    cfg,
+		database:  db,
 		templates: templates,
 		public:    public,
 		router:    router,
-		server:    newHTTPServer(args.host, args.port, router),
+		server:    newHTTPServer(cfg.host, cfg.port, router),
 		logger:    log.Default(),
 		state:     state{},
 	}
@@ -56,7 +61,14 @@ func Run(templates, public fs.FS) error {
 		public = os.DirFS("public")
 	}
 
-	srv := newServer(cfg, templates, public)
+	dbURL := os.Getenv("DB_URL")
+	db, err := sql.Open("postgres", dbURL)
+	if err != nil {
+		log.Fatal(err)
+	}
+	dbQueries := database.New(db)
+
+	srv := newServer(cfg, dbQueries, templates, public)
 
 	fmt.Printf("listen and serve on: http://%s:%d\n", cfg.displayHost(), cfg.port)
 	return srv.server.ListenAndServe()

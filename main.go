@@ -6,6 +6,8 @@ import (
 	"log"
 
 	"github.com/hettiger/chirpy/internal/chirpy"
+	"github.com/joho/godotenv"
+	_ "github.com/lib/pq"
 )
 
 //go:embed templates
@@ -15,6 +17,8 @@ var embeddedTemplates embed.FS
 var embeddedPublic embed.FS
 
 func main() {
+	godotenv.Load()
+
 	templates, err := fs.Sub(embeddedTemplates, "templates")
 	if err != nil {
 		log.Fatal(err)
