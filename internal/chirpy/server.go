@@ -64,8 +64,9 @@ func Run(templates, public fs.FS) error {
 	dbURL := os.Getenv("DB_URL")
 	db, err := sql.Open("postgres", dbURL)
 	if err != nil {
-		log.Fatal(err)
+		return err
 	}
+	defer db.Close()
 	dbQueries := database.New(db)
 
 	srv := newServer(cfg, dbQueries, templates, public)

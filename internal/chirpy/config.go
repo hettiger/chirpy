@@ -1,12 +1,16 @@
 package chirpy
 
-import "flag"
+import (
+	"flag"
+	"os"
+)
 
 type config struct {
 	host        string
 	port        uint
 	dev         bool
 	chirpMaxLen int
+	platform    string
 }
 
 func newConfig() config {
@@ -15,6 +19,7 @@ func newConfig() config {
 	flag.UintVar(&cfg.port, "port", 8080, "port to listen on")
 	flag.BoolVar(&cfg.dev, "dev", false, "serve templates/ and public/ from disk instead of the embedded copy")
 	flag.IntVar(&cfg.chirpMaxLen, "max", 140, "max length of a chirp")
+	flag.StringVar(&cfg.platform, "platform", env("PLATFORM", "prod"), "platform (dev, prod)")
 	flag.Parse()
 	return cfg
 }
@@ -26,4 +31,14 @@ func (cfg config) displayHost() string {
 	default:
 		return cfg.host
 	}
+}
+
+func env(key, fallback string) string {
+	value := os.Getenv(key)
+
+	if value == "" {
+		value = fallback
+	}
+
+	return value
 }

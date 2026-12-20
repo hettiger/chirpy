@@ -90,21 +90,53 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  error:
-                    type: string
-                    example: "Chirp is too long"
+                $ref: "#/components/schemas/error"
         "500":
           description: Internal server error
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  error:
-                    type: string
-                    example: Something went wrong
+                $ref: "#/components/schemas/error"
+  /api/users:
+    post:
+      operationId: create-user
+      summary: Create user
+      tags:
+        - api
+      requestBody:
+        description: Create a user
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  $ref: "#/components/schemas/user/properties/email"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/user"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/error"
+        "409":
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/error"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/error"
 
   /admin/metrics:
     get:
@@ -122,7 +154,7 @@ paths:
   /admin/reset:
     post:
       operationId: reset
-      summary: Reset metrics
+      summary: Reset all data
       tags:
         - admin
       responses:
@@ -133,6 +165,13 @@ paths:
               schema:
                 type: string
                 example: OK
+        "403":
+          description: Forbidden
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Forbidden
 
   /app/index.html:
     get:
@@ -160,3 +199,31 @@ paths:
             text/html:
               schema:
                 type: string
+
+components:
+  schemas:
+    error:
+      type: object
+      properties:
+        error:
+          type: string
+          example: Something went wrong
+    user:
+      type: object
+      properties:
+        id:
+          type: string
+          description: UUID that identifies the user
+          example: 50746277-23c6-4d85-a890-564c0044c2fb
+        created_at:
+          type: string
+          description: Timestamp when the user was first created
+          example: 2021-07-07T00:00:00Z
+        updated_at:
+          type: string
+          description: Timestamp when the user was last updated
+          example: 2021-07-07T00:00:00Z
+        email:
+          type: string
+          description: The users email address
+          example: user@example.com
