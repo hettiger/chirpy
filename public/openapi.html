@@ -12,7 +12,48 @@
     import { createApiReference } from "https://cdn.jsdelivr.net/npm/@scalar/api-reference/esm.js";
 
     createApiReference("#app", {
-      url: "openapi.yaml",
+      "url": "openapi.yaml",
+      "theme": "fastify",
+      "layout": "modern",
+      "orderSchemaPropertiesBy": "preserve",
+      "showSidebar": true,
+      "defaultOpenFirstTag": false,
+      "expandAllSchemaProperties": false,
+      "expandAllResponses": false,
+      "expandAllModelSections": false,
+      "defaultOpenAllTags": true,
+      "hideClientButton": true,
+      "showDeveloperTools": "never",
+      "showToolbar": "localhost",
+      "operationTitleSource": "summary",
+      "persistAuth": false,
+      "telemetry": true,
+      "externalUrls": {
+        "dashboardUrl": "https://dashboard.scalar.com",
+        "registryUrl": "https://registry.scalar.com",
+        "proxyUrl": "https://proxy.scalar.com",
+        "apiBaseUrl": "https://api.scalar.com"
+      },
+      "default": false,
+      "isEditable": false,
+      "hideModels": false,
+      "hideModelNames": false,
+      "documentDownloadType": "both",
+      "hideTestRequestButton": false,
+      "hideOpenInAiLinks": false,
+      "hideSearch": false,
+      "showOperationId": false,
+      "showBadgesInSidebar": false,
+      "hideDarkModeToggle": false,
+      "persistSelectedClient": true,
+      "withDefaultFonts": true,
+      "expandAllParameters": true,
+      "maxVisibleRequestBodyProperties": 12,
+      "schemaKeyboardNav": false,
+      "orderRequiredPropertiesFirst": true,
+      "modelsSectionLabel": "Models",
+      "slug": "api-1",
+      "title": "API #1"
     });
   </script>
 </body>
