@@ -25,6 +25,10 @@ func (srv *server) respondWithInternalServerError(w http.ResponseWriter) {
 	srv.respondWithError(w, http.StatusInternalServerError, "Something went wrong")
 }
 
+func (srv *server) respondWithUnauthorizedError(w http.ResponseWriter) {
+	srv.respondWithError(w, http.StatusUnauthorized, "Unauthorized")
+}
+
 func (srv *server) respondWithError(w http.ResponseWriter, status int, message string) {
 	type resError struct {
 		Error string `json:"error"`

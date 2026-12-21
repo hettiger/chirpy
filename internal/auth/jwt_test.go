@@ -9,10 +9,7 @@ import (
 )
 
 func TestValidateJWT(t *testing.T) {
-	id, err := uuid.NewUUID()
-	if err != nil {
-		t.Fatalf("error creating fake id: %s", err)
-	}
+	id := uuid.New()
 
 	tokenSecret := "fake-token-secret"
 

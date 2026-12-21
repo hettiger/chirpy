@@ -50,3 +50,15 @@ func newUserFromDB(u database.User) user {
 		Email:     u.Email,
 	}
 }
+
+type login struct {
+	user
+	Token string `json:"token"`
+}
+
+func newLoginFromDB(u database.User, token string) login {
+	return login{
+		user:  newUserFromDB(u),
+		Token: token,
+	}
+}

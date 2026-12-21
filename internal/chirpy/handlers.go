@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 	"strings"
+	"time"
 	"unicode/utf8"
 
 	"github.com/google/uuid"
@@ -53,8 +54,19 @@ func (srv *server) handleGetChirp(w http.ResponseWriter, r *http.Request) {
 
 func (srv *server) handleCreateChirp(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
-		Body   string    `json:"body"`
-		UserID uuid.UUID `json:"user_id"`
+		Body string `json:"body"`
+	}
+
+	token, err := auth.GetBearerToken(r.Header)
+	if err != nil {
+		srv.respondWithUnauthorizedError(w)
+		return
+	}
+
+	userID, err := auth.ValidateJWT(token, srv.config.jwtSecret)
+	if err != nil {
+		srv.respondWithUnauthorizedError(w)
+		return
 	}
 
 	params, err := decodeRequestBody[parameters](r, srv.logger)
@@ -75,19 +87,14 @@ func (srv *server) handleCreateChirp(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if params.UserID == uuid.Nil {
-		srv.respondWithError(w, http.StatusBadRequest, "Invalid user ID")
-		return
-	}
-
 	chirp, err := srv.database.CreateChirp(r.Context(), database.CreateChirpParams{
 		Body:   cleanedBody,
-		UserID: params.UserID,
+		UserID: userID,
 	})
 	if err != nil {
 		var pqErr *pq.Error
 		if errors.As(err, &pqErr) && pqErr.Code.Name() == "foreign_key_violation" {
-			srv.respondWithError(w, http.StatusBadRequest, "User does not exist")
+			srv.respondWithUnauthorizedError(w) // stale token; the user does no longer exist.
 		} else {
 			srv.logger.Printf("error creating chirp: %s", err)
 			srv.respondWithInternalServerError(w)
@@ -137,8 +144,9 @@ func (srv *server) handleCreateUser(w http.ResponseWriter, r *http.Request) {
 
 func (srv *server) handleLogin(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
-		Email    string `json:"email"`
-		Password string `json:"password"`
+		Email            string `json:"email"`
+		Password         string `json:"password"`
+		ExpiresInSeconds int    `json:"expires_in_seconds"`
 	}
 
 	params, err := decodeRequestBody[parameters](r, srv.logger)
@@ -147,7 +155,7 @@ func (srv *server) handleLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	user, err := srv.database.FindUserByEmail(r.Context(), params.Email)
+	dbUser, err := srv.database.FindUserByEmail(r.Context(), params.Email)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			srv.respondWithError(w, http.StatusUnauthorized, "Incorrect email or password")
@@ -158,7 +166,7 @@ func (srv *server) handleLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	ok, err := auth.CheckPasswordHash(params.Password, user.HashedPassword)
+	ok, err := auth.CheckPasswordHash(params.Password, dbUser.HashedPassword)
 	if err != nil {
 		srv.logger.Printf("error checking password hash: %s", err)
 		srv.respondWithError(w, http.StatusUnauthorized, "Incorrect email or password")
@@ -170,7 +178,20 @@ func (srv *server) handleLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	srv.respondWithJSON(w, http.StatusOK, newUserFromDB(user))
+	expiresIn := time.Hour
+	expiresInRequested := time.Duration(params.ExpiresInSeconds) * time.Second
+	if expiresInRequested > 0 && expiresInRequested < time.Hour {
+		expiresIn = expiresInRequested
+	}
+
+	token, err := auth.MakeJWT(dbUser.ID, srv.config.jwtSecret, expiresIn)
+	if err != nil {
+		srv.logger.Printf("error creating JWT: %s", err)
+		srv.respondWithInternalServerError(w)
+		return
+	}
+
+	srv.respondWithJSON(w, http.StatusOK, newLoginFromDB(dbUser, token))
 }
 
 func (srv *server) handleMetrics(w http.ResponseWriter, r *http.Request) {

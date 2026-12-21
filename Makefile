@@ -1,4 +1,4 @@
-.PHONY: all migrate-up migrate-status migrate-down sqlc-generate install
+.PHONY: all migrate-up migrate-status migrate-down sqlc-generate install key-generate
 
 all: migrate-up sqlc-generate install
 
@@ -16,3 +16,6 @@ sqlc-generate:
 
 install:
 	go install .
+
+key-generate:
+	@echo "JWT_SECRET=$$(openssl rand -hex 64)" >> .env

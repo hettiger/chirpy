@@ -2,6 +2,7 @@ package chirpy
 
 import (
 	"database/sql"
+	"errors"
 	"fmt"
 	"io/fs"
 	"log"
@@ -55,8 +56,14 @@ func newHTTPServer(host string, port uint, router *http.ServeMux) *http.Server {
 	}
 }
 
+var ErrMissingJWTSecret = errors.New("JWT_SECRET is required (run: make key-generate)")
+
 func Run(templates, public fs.FS, docs fs.FS) error {
 	cfg := newConfig()
+
+	if cfg.jwtSecret == "" {
+		return ErrMissingJWTSecret
+	}
 
 	if cfg.dev {
 		templates = os.DirFS("templates")
