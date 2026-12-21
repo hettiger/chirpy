@@ -161,7 +161,7 @@ func (srv *server) handleLogin(w http.ResponseWriter, r *http.Request) {
 	ok, err := auth.CheckPasswordHash(params.Password, user.HashedPassword)
 	if err != nil {
 		srv.logger.Printf("error checking password hash: %s", err)
-		srv.respondWithInternalServerError(w)
+		srv.respondWithError(w, http.StatusUnauthorized, "Incorrect email or password")
 		return
 	}
 
