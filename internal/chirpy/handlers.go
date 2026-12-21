@@ -8,6 +8,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/google/uuid"
+	"github.com/hettiger/chirpy/internal/auth"
 	"github.com/hettiger/chirpy/internal/database"
 	"github.com/lib/pq"
 )
@@ -99,7 +100,8 @@ func (srv *server) handleCreateChirp(w http.ResponseWriter, r *http.Request) {
 
 func (srv *server) handleCreateUser(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
-		Email string `json:"email"`
+		Email    string `json:"email"`
+		Password string `json:"password"`
 	}
 
 	params, err := decodeRequestBody[parameters](r, srv.logger)
@@ -108,7 +110,17 @@ func (srv *server) handleCreateUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	user, err := srv.database.CreateUser(r.Context(), params.Email)
+	hashedPassword, err := auth.HashPassword(params.Password)
+	if err != nil {
+		srv.logger.Printf("error hashing password: %s", err)
+		srv.respondWithInternalServerError(w)
+		return
+	}
+
+	user, err := srv.database.CreateUser(r.Context(), database.CreateUserParams{
+		Email:          params.Email,
+		HashedPassword: hashedPassword,
+	})
 	if err != nil {
 		var pqErr *pq.Error
 		if errors.As(err, &pqErr) && pqErr.Code.Name() == "unique_violation" {
