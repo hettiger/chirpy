@@ -135,6 +135,44 @@ func (srv *server) handleCreateUser(w http.ResponseWriter, r *http.Request) {
 	srv.respondWithJSON(w, http.StatusCreated, newUserFromDB(user))
 }
 
+func (srv *server) handleLogin(w http.ResponseWriter, r *http.Request) {
+	type parameters struct {
+		Email    string `json:"email"`
+		Password string `json:"password"`
+	}
+
+	params, err := decodeRequestBody[parameters](r, srv.logger)
+	if err != nil {
+		srv.respondWithDecodeError(w)
+		return
+	}
+
+	user, err := srv.database.FindUserByEmail(r.Context(), params.Email)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			srv.respondWithError(w, http.StatusUnauthorized, "Incorrect email or password")
+		} else {
+			srv.logger.Printf("error finding user: %s", err)
+			srv.respondWithInternalServerError(w)
+		}
+		return
+	}
+
+	ok, err := auth.CheckPasswordHash(params.Password, user.HashedPassword)
+	if err != nil {
+		srv.logger.Printf("error checking password hash: %s", err)
+		srv.respondWithInternalServerError(w)
+		return
+	}
+
+	if !ok {
+		srv.respondWithError(w, http.StatusUnauthorized, "Incorrect email or password")
+		return
+	}
+
+	srv.respondWithJSON(w, http.StatusOK, newUserFromDB(user))
+}
+
 func (srv *server) handleMetrics(w http.ResponseWriter, r *http.Request) {
 	type data struct {
 		Hits int32
