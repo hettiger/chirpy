@@ -157,7 +157,11 @@ paths:
         - RefreshToken: []
       responses:
         "200":
-          $ref: "#/components/schemas/AccessToken"
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccessToken"
         "401":
           $ref: "#/components/responses/401"
         "500":

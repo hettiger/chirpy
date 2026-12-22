@@ -28,8 +28,8 @@ func newChirpsFromDB(dbChirps []database.Chirp) chirps {
 func newChirpFromDB(c database.Chirp) chirp {
 	return chirp{
 		ID:        c.ID,
-		CreatedAt: c.CreatedAt,
-		UpdatedAt: c.UpdatedAt,
+		CreatedAt: c.CreatedAt.UTC(),
+		UpdatedAt: c.UpdatedAt.UTC(),
 		Body:      c.Body,
 		UserID:    c.UserID,
 	}
@@ -45,8 +45,8 @@ type user struct {
 func newUserFromDB(u database.User) user {
 	return user{
 		ID:        u.ID,
-		CreatedAt: u.CreatedAt,
-		UpdatedAt: u.UpdatedAt,
+		CreatedAt: u.CreatedAt.UTC(),
+		UpdatedAt: u.UpdatedAt.UTC(),
 		Email:     u.Email,
 	}
 }

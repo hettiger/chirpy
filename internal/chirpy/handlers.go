@@ -187,7 +187,7 @@ func (srv *server) handleLogin(w http.ResponseWriter, r *http.Request) {
 	refreshToken, err := srv.database.CreateRefreshToken(r.Context(), database.CreateRefreshTokenParams{
 		Token:     auth.MakeRefreshToken(),
 		UserID:    dbUser.ID,
-		ExpiresAt: time.Now().UTC().Add(60 * 24 * time.Hour),
+		ExpiresAt: time.Now().Add(60 * 24 * time.Hour),
 	})
 	if err != nil {
 		srv.logger.Printf("error creating refresh token: %s", err)
@@ -205,23 +205,28 @@ func (srv *server) handleRefresh(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	dbUser, err := srv.database.FindUserByRefreshToken(r.Context(), refreshToken)
+	dbRow, err := srv.database.FindUserByRefreshToken(r.Context(), refreshToken)
 	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			srv.respondWithUnauthorizedError(w)
+		} else {
+			srv.logger.Printf("error finding refresh token: %s", err)
+			srv.respondWithInternalServerError(w)
+		}
+		return
+	}
+
+	if dbRow.ExpiresAt.Before(time.Now()) {
 		srv.respondWithUnauthorizedError(w)
 		return
 	}
 
-	if dbUser.ExpiresAt.Before(time.Now().UTC()) {
+	if dbRow.RevokedAt.Valid && dbRow.RevokedAt.Time.Before(time.Now()) {
 		srv.respondWithUnauthorizedError(w)
 		return
 	}
 
-	if dbUser.RevokedAt.Valid && dbUser.RevokedAt.Time.Before(time.Now().UTC()) {
-		srv.respondWithUnauthorizedError(w)
-		return
-	}
-
-	token, err := auth.MakeJWT(dbUser.ID, srv.config.jwtSecret, time.Hour)
+	token, err := auth.MakeJWT(dbRow.ID, srv.config.jwtSecret, time.Hour)
 	if err != nil {
 		srv.logger.Printf("error creating JWT: %s", err)
 		srv.respondWithInternalServerError(w)
@@ -243,7 +248,7 @@ func (srv *server) handleRevoke(w http.ResponseWriter, r *http.Request) {
 	if _, err := srv.database.RevokeRefreshToken(r.Context(), database.RevokeRefreshTokenParams{
 		Token: refreshToken,
 		RevokedAt: sql.NullTime{
-			Time:  time.Now().UTC(),
+			Time:  time.Now(),
 			Valid: true,
 		},
 	}); err != nil {
