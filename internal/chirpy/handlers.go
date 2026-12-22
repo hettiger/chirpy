@@ -52,6 +52,40 @@ func (srv *server) handleGetChirp(w http.ResponseWriter, r *http.Request) {
 	srv.respondWithJSON(w, http.StatusOK, newChirpFromDB(chirp))
 }
 
+func (srv *server) handleDeleteChirp(w http.ResponseWriter, r *http.Request) {
+	id, err := uuid.Parse(r.PathValue("chirpID"))
+	if err != nil {
+		srv.respondWithError(w, http.StatusBadRequest, "Invalid chirp ID")
+		return
+	}
+
+	userID := authUserID(r)
+
+	chirp, err := srv.database.GetChirp(r.Context(), id)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			srv.respondWithError(w, http.StatusNotFound, "Chirp does not exist")
+		} else {
+			srv.logger.Printf("error getting chirp: %s", err)
+			srv.respondWithInternalServerError(w)
+		}
+		return
+	}
+
+	if chirp.UserID != userID {
+		srv.respondWithForbiddenError(w)
+		return
+	}
+
+	if err := srv.database.DeleteChirp(r.Context(), chirp.ID); err != nil {
+		srv.logger.Printf("error deleting chirp: %s", err)
+		srv.respondWithInternalServerError(w)
+		return
+	}
+
+	w.WriteHeader(http.StatusNoContent)
+}
+
 func (srv *server) handleCreateChirp(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
 		Body string `json:"body"`

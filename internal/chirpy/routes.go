@@ -16,6 +16,7 @@ func (srv *server) registerRoutes() {
 
 	srv.router.HandleFunc("GET /api/chirps", srv.handleGetChirps)
 	srv.router.HandleFunc("GET /api/chirps/{chirpID}", srv.handleGetChirp)
+	srv.router.HandleFunc("DELETE /api/chirps/{chirpID}", srv.middlewareAuth(srv.handleDeleteChirp))
 	srv.router.HandleFunc("POST /api/chirps", srv.middlewareAuth(srv.handleCreateChirp))
 
 	srv.router.HandleFunc("POST /api/users", srv.handleCreateUser)

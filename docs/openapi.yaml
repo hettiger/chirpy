@@ -95,6 +95,26 @@ paths:
           $ref: "#/components/responses/404"
         "500":
           $ref: "#/components/responses/500"
+    delete:
+      operationId: deleteChirp
+      summary: Delete chirp by ID
+      tags:
+        - chirps
+      security:
+        - AccessToken: []
+      parameters:
+        - $ref: "#/components/parameters/chirpID"
+      responses:
+        "204":
+          $ref: "#/components/responses/204"
+        "401":
+          $ref: "#/components/responses/401"
+        "403":
+          $ref: "#/components/responses/403"
+        "404":
+          $ref: "#/components/responses/404"
+        "500":
+          $ref: "#/components/responses/500"
   /api/users:
     post:
       operationId: createUser
@@ -364,7 +384,7 @@ components:
           schema:
             $ref: "#/components/schemas/Error"
     "401":
-      description: Unauthorized
+      description: Unauthorized error
       content:
         application/json:
           schema:

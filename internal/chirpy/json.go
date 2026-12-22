@@ -29,6 +29,10 @@ func (srv *server) respondWithUnauthorizedError(w http.ResponseWriter) {
 	srv.respondWithError(w, http.StatusUnauthorized, "Unauthorized")
 }
 
+func (srv *server) respondWithForbiddenError(w http.ResponseWriter) {
+	srv.respondWithError(w, http.StatusForbidden, "Forbidden")
+}
+
 func (srv *server) respondWithError(w http.ResponseWriter, status int, message string) {
 	type resError struct {
 		Error string `json:"error"`
