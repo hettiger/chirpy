@@ -57,13 +57,13 @@ func (srv *server) handleCreateChirp(w http.ResponseWriter, r *http.Request) {
 		Body string `json:"body"`
 	}
 
-	token, err := auth.GetBearerToken(r.Header)
+	accessToken, err := auth.GetBearerToken(r.Header)
 	if err != nil {
 		srv.respondWithUnauthorizedError(w)
 		return
 	}
 
-	userID, err := auth.ValidateJWT(token, srv.config.jwtSecret)
+	userID, err := auth.ValidateJWT(accessToken, srv.config.jwtSecret)
 	if err != nil {
 		srv.respondWithUnauthorizedError(w)
 		return
@@ -196,6 +196,41 @@ func (srv *server) handleLogin(w http.ResponseWriter, r *http.Request) {
 	}
 
 	srv.respondWithJSON(w, http.StatusOK, newLoginFromDB(dbUser, token, refreshToken))
+}
+
+func (srv *server) refresh(w http.ResponseWriter, r *http.Request) {
+	refreshToken, err := auth.GetBearerToken(r.Header)
+	if err != nil {
+		srv.respondWithUnauthorizedError(w)
+		return
+	}
+
+	dbUser, err := srv.database.FindUserByRefreshToken(r.Context(), refreshToken)
+	if err != nil {
+		srv.respondWithUnauthorizedError(w)
+		return
+	}
+
+	if dbUser.ExpiresAt.Before(time.Now().UTC()) {
+		srv.respondWithUnauthorizedError(w)
+		return
+	}
+
+	if dbUser.RevokedAt.Valid && dbUser.RevokedAt.Time.Before(time.Now().UTC()) {
+		srv.respondWithUnauthorizedError(w)
+		return
+	}
+
+	token, err := auth.MakeJWT(dbUser.ID, srv.config.jwtSecret, time.Hour)
+	if err != nil {
+		srv.logger.Printf("error creating JWT: %s", err)
+		srv.respondWithInternalServerError(w)
+		return
+	}
+
+	srv.respondWithJSON(w, http.StatusOK, accessToken{
+		Token: token,
+	})
 }
 
 func (srv *server) handleMetrics(w http.ResponseWriter, r *http.Request) {

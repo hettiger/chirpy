@@ -51,16 +51,17 @@ func newUserFromDB(u database.User) user {
 	}
 }
 
-type tokenPair struct {
-	Token        string `json:"token"`
+type accessToken struct {
+	Token string `json:"token"`
+}
+
+type refreshToken struct {
 	RefreshToken string `json:"refresh_token"`
 }
 
-func newTokenPairFromDB(token string, refreshToken database.RefreshToken) tokenPair {
-	return tokenPair{
-		Token:        token,
-		RefreshToken: refreshToken.Token,
-	}
+type tokenPair struct {
+	accessToken
+	refreshToken
 }
 
 type login struct {
@@ -70,7 +71,8 @@ type login struct {
 
 func newLoginFromDB(u database.User, token string, refreshToken database.RefreshToken) login {
 	return login{
-		user:      newUserFromDB(u),
-		tokenPair: newTokenPairFromDB(token, refreshToken),
+		user:         newUserFromDB(u),
+		Token:        token,
+		RefreshToken: refreshToken.Token,
 	}
 }
