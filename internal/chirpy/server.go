@@ -39,17 +39,17 @@ func newServer(cfg config, db *database.Queries, templates, public, docs fs.FS) 
 		public:    public,
 		docs:      docs,
 		router:    router,
-		server:    newHTTPServer(cfg.host, cfg.port, router),
 		logger:    log.Default(),
 		state:     state{},
 	}
+	srv.server = newHTTPServer(cfg.host, cfg.port, srv.middlewareRecover(router))
 
 	srv.registerRoutes()
 
 	return srv
 }
 
-func newHTTPServer(host string, port uint, router *http.ServeMux) *http.Server {
+func newHTTPServer(host string, port uint, router http.Handler) *http.Server {
 	return &http.Server{
 		Addr:    fmt.Sprintf("%s:%d", host, port),
 		Handler: router,

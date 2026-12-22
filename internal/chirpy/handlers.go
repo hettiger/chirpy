@@ -57,17 +57,7 @@ func (srv *server) handleCreateChirp(w http.ResponseWriter, r *http.Request) {
 		Body string `json:"body"`
 	}
 
-	accessToken, err := auth.GetBearerToken(r.Header)
-	if err != nil {
-		srv.respondWithUnauthorizedError(w)
-		return
-	}
-
-	userID, err := auth.ValidateJWT(accessToken, srv.config.jwtSecret)
-	if err != nil {
-		srv.respondWithUnauthorizedError(w)
-		return
-	}
+	userID := authUserID(r)
 
 	params, err := decodeRequestBody[parameters](r, srv.logger)
 	if err != nil {
@@ -148,17 +138,7 @@ func (srv *server) handleUpdateUser(w http.ResponseWriter, r *http.Request) {
 		Password string `json:"password"`
 	}
 
-	accessToken, err := auth.GetBearerToken(r.Header)
-	if err != nil {
-		srv.respondWithUnauthorizedError(w)
-		return
-	}
-
-	userID, err := auth.ValidateJWT(accessToken, srv.config.jwtSecret)
-	if err != nil {
-		srv.respondWithUnauthorizedError(w)
-		return
-	}
+	userID := authUserID(r)
 
 	params, err := decodeRequestBody[parameters](r, srv.logger)
 	if err != nil {
