@@ -19,6 +19,7 @@ func (srv *server) registerRoutes() {
 	srv.router.HandleFunc("POST /api/chirps", srv.handleCreateChirp)
 
 	srv.router.HandleFunc("POST /api/users", srv.handleCreateUser)
+	srv.router.HandleFunc("PUT /api/users", srv.handleUpdateUser)
 	srv.router.HandleFunc("POST /api/login", srv.handleLogin)
 	srv.router.HandleFunc("POST /api/refresh", srv.handleRefresh)
 	srv.router.HandleFunc("POST /api/revoke", srv.handleRevoke)

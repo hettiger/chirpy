@@ -142,6 +142,58 @@ func (srv *server) handleCreateUser(w http.ResponseWriter, r *http.Request) {
 	srv.respondWithJSON(w, http.StatusCreated, newUserFromDB(user))
 }
 
+func (srv *server) handleUpdateUser(w http.ResponseWriter, r *http.Request) {
+	type parameters struct {
+		Email    string `json:"email"`
+		Password string `json:"password"`
+	}
+
+	accessToken, err := auth.GetBearerToken(r.Header)
+	if err != nil {
+		srv.respondWithUnauthorizedError(w)
+		return
+	}
+
+	userID, err := auth.ValidateJWT(accessToken, srv.config.jwtSecret)
+	if err != nil {
+		srv.respondWithUnauthorizedError(w)
+		return
+	}
+
+	params, err := decodeRequestBody[parameters](r, srv.logger)
+	if err != nil {
+		srv.respondWithDecodeError(w)
+		return
+	}
+
+	hashedPassword, err := auth.HashPassword(params.Password)
+	if err != nil {
+		srv.logger.Printf("error hashing password: %s", err)
+		srv.respondWithInternalServerError(w)
+		return
+	}
+
+	dbUser, err := srv.database.UpdateUser(r.Context(), database.UpdateUserParams{
+		ID:             userID,
+		Email:          params.Email,
+		HashedPassword: hashedPassword,
+	})
+	if err != nil {
+		var pqErr *pq.Error
+		if errors.As(err, &pqErr) && pqErr.Code.Name() == "unique_violation" {
+			srv.respondWithError(w, http.StatusConflict, "A user with this email does already exist")
+		} else if errors.Is(err, sql.ErrNoRows) {
+			srv.respondWithUnauthorizedError(w) // stale token; user does no longer exist.
+		} else {
+			srv.logger.Printf("error updating user: %s", err)
+			srv.respondWithInternalServerError(w)
+		}
+		return
+	}
+
+	srv.respondWithJSON(w, http.StatusOK, newUserFromDB(dbUser))
+}
+
 func (srv *server) handleLogin(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
 		Email    string `json:"email"`
