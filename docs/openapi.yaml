@@ -237,27 +237,29 @@ components:
           description: The users password
           example: ^t0p53cR37$
           writeOnly: true
+    TokenPair:
+      type: object
+      required:
+        - token
+        - refresh_token
+      properties:
+        token:
+          type: string
+          description: "Bearer access token (JWT)"
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiYWRtaW4iOnRydWUsImlhdCI6MTUxNjIzOTAyMn0.KMUFsIDTnFmyG3nMiGM6H9FNFUROf3wh7SmqJp-QV30
+          readOnly: true
+        refresh_token:
+          type: string
+          minLength: 64
+          maxLength: 64
+          pattern: "^[0-9a-f]{64}$"
+          description: "Refresh token: 256 bits of random data; hex encoded (64 characters); expires after 60 days."
+          example: 40a90b3cf27c831a0a91a39fde18b1a0933daf326b5f1ca36465adeac5f80c28
+          readOnly: true
     Login:
       allOf:
         - $ref: "#/components/schemas/User"
-        - type: object
-          required:
-            - token
-            - refresh_token
-          properties:
-            token:
-              type: string
-              description: "Bearer access token (JWT)"
-              example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiYWRtaW4iOnRydWUsImlhdCI6MTUxNjIzOTAyMn0.KMUFsIDTnFmyG3nMiGM6H9FNFUROf3wh7SmqJp-QV30
-              readOnly: true
-            refresh_token:
-              type: string
-              minLength: 64
-              maxLength: 64
-              pattern: "^[0-9a-f]{64}$"
-              description: "Refresh token: 256 bits of random data; hex encoded (64 characters); expires after 60 days."
-              example: 40a90b3cf27c831a0a91a39fde18b1a0933daf326b5f1ca36465adeac5f80c28
-              readOnly: true
+        - $ref: "#/components/schemas/TokenPair"
     Chirp:
       allOf:
         - $ref: "#/components/schemas/Resource"
