@@ -53,7 +53,7 @@ paths:
       tags:
         - chirps
       security:
-        - JWT: []
+        - AccessToken: []
       requestBody:
         description: JSON payload
         required: true
@@ -147,6 +147,21 @@ paths:
           $ref: "#/components/responses/401"
         "500":
           $ref: "#/components/responses/500"
+  /api/refresh:
+    post:
+      operationId: refresh
+      summary: Refresh
+      tags:
+        - users
+      security:
+        - RefreshToken: []
+      responses:
+        "200":
+          $ref: "#/components/schemas/AccessToken"
+        "401":
+          $ref: "#/components/responses/401"
+        "500":
+          $ref: "#/components/responses/500"
   /admin/reset:
     post:
       operationId: reset
@@ -171,7 +186,10 @@ paths:
 
 components:
   securitySchemes:
-    JWT:
+    AccessToken:
+      type: http
+      scheme: bearer
+    RefreshToken:
       type: http
       scheme: bearer
   parameters:
@@ -237,17 +255,21 @@ components:
           description: The users password
           example: ^t0p53cR37$
           writeOnly: true
-    TokenPair:
+    AccessToken:
       type: object
       required:
         - token
-        - refresh_token
       properties:
         token:
           type: string
           description: "Bearer access token (JWT)"
           example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiYWRtaW4iOnRydWUsImlhdCI6MTUxNjIzOTAyMn0.KMUFsIDTnFmyG3nMiGM6H9FNFUROf3wh7SmqJp-QV30
           readOnly: true
+    RefreshToken:
+      type: object
+      required:
+        - refresh_token
+      properties:
         refresh_token:
           type: string
           minLength: 64
@@ -256,6 +278,10 @@ components:
           description: "Refresh token: 256 bits of random data; hex encoded (64 characters); expires after 60 days."
           example: 40a90b3cf27c831a0a91a39fde18b1a0933daf326b5f1ca36465adeac5f80c28
           readOnly: true
+    TokenPair:
+      allOf:
+        - $ref: "#/components/schemas/AccessToken"
+        - $ref: "#/components/schemas/RefreshToken"
     Login:
       allOf:
         - $ref: "#/components/schemas/User"
