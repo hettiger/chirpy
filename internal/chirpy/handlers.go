@@ -144,9 +144,8 @@ func (srv *server) handleCreateUser(w http.ResponseWriter, r *http.Request) {
 
 func (srv *server) handleLogin(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
-		Email            string `json:"email"`
-		Password         string `json:"password"`
-		ExpiresInSeconds int    `json:"expires_in_seconds"`
+		Email    string `json:"email"`
+		Password string `json:"password"`
 	}
 
 	params, err := decodeRequestBody[parameters](r, srv.logger)
@@ -178,20 +177,25 @@ func (srv *server) handleLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	expiresIn := time.Hour
-	expiresInRequested := time.Duration(params.ExpiresInSeconds) * time.Second
-	if expiresInRequested > 0 && expiresInRequested < time.Hour {
-		expiresIn = expiresInRequested
-	}
-
-	token, err := auth.MakeJWT(dbUser.ID, srv.config.jwtSecret, expiresIn)
+	token, err := auth.MakeJWT(dbUser.ID, srv.config.jwtSecret, time.Hour)
 	if err != nil {
 		srv.logger.Printf("error creating JWT: %s", err)
 		srv.respondWithInternalServerError(w)
 		return
 	}
 
-	srv.respondWithJSON(w, http.StatusOK, newLoginFromDB(dbUser, token))
+	refreshToken, err := srv.database.CreateRefreshToken(r.Context(), database.CreateRefreshTokenParams{
+		Token:     auth.MakeRefreshToken(),
+		UserID:    dbUser.ID,
+		ExpiresAt: time.Now().UTC().Add(60 * time.Hour),
+	})
+	if err != nil {
+		srv.logger.Printf("error creating refresh token: %s", err)
+		srv.respondWithInternalServerError(w)
+		return
+	}
+
+	srv.respondWithJSON(w, http.StatusOK, newLoginFromDB(dbUser, token, refreshToken))
 }
 
 func (srv *server) handleMetrics(w http.ResponseWriter, r *http.Request) {
