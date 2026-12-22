@@ -1,6 +1,9 @@
-.PHONY: all migrate-up migrate-status migrate-down sqlc-generate install key-generate
+.PHONY: all migration migrate-up migrate-status migrate-down sqlc-generate install key-generate
 
 all: migrate-up sqlc-generate install
+
+migration:
+	goose create "$(name)" sql --dir sql/schema
 
 migrate-up:
 	@set -a && . ./.env && set +a && goose postgres "$$DB_URL" up -dir sql/schema
