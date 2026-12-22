@@ -187,7 +187,7 @@ func (srv *server) handleLogin(w http.ResponseWriter, r *http.Request) {
 	refreshToken, err := srv.database.CreateRefreshToken(r.Context(), database.CreateRefreshTokenParams{
 		Token:     auth.MakeRefreshToken(),
 		UserID:    dbUser.ID,
-		ExpiresAt: time.Now().UTC().Add(60 * time.Hour),
+		ExpiresAt: time.Now().UTC().Add(60 * 24 * time.Hour),
 	})
 	if err != nil {
 		srv.logger.Printf("error creating refresh token: %s", err)
