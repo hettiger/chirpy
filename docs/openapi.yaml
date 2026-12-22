@@ -150,7 +150,7 @@ paths:
   /api/refresh:
     post:
       operationId: refresh
-      summary: Refresh
+      summary: Refresh access token
       tags:
         - users
       security:
@@ -158,6 +158,21 @@ paths:
       responses:
         "200":
           $ref: "#/components/schemas/AccessToken"
+        "401":
+          $ref: "#/components/responses/401"
+        "500":
+          $ref: "#/components/responses/500"
+  /api/revoke:
+    post:
+      operationId: revoke
+      summary: Revoke refresh token
+      tags:
+        - users
+      security:
+        - RefreshToken: []
+      responses:
+        "204":
+          $ref: "#/components/responses/204"
         "401":
           $ref: "#/components/responses/401"
         "500":
@@ -307,6 +322,8 @@ components:
               example: 50746277-23c6-4d85-a890-564c0044c2fb
               readOnly: true
   responses:
+    "204":
+      description: No content
     "400":
       description: Bad request error
       content:

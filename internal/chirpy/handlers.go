@@ -198,7 +198,7 @@ func (srv *server) handleLogin(w http.ResponseWriter, r *http.Request) {
 	srv.respondWithJSON(w, http.StatusOK, newLoginFromDB(dbUser, token, refreshToken))
 }
 
-func (srv *server) refresh(w http.ResponseWriter, r *http.Request) {
+func (srv *server) handleRefresh(w http.ResponseWriter, r *http.Request) {
 	refreshToken, err := auth.GetBearerToken(r.Header)
 	if err != nil {
 		srv.respondWithUnauthorizedError(w)
@@ -231,6 +231,32 @@ func (srv *server) refresh(w http.ResponseWriter, r *http.Request) {
 	srv.respondWithJSON(w, http.StatusOK, accessToken{
 		Token: token,
 	})
+}
+
+func (srv *server) handleRevoke(w http.ResponseWriter, r *http.Request) {
+	refreshToken, err := auth.GetBearerToken(r.Header)
+	if err != nil {
+		srv.respondWithUnauthorizedError(w)
+		return
+	}
+
+	if _, err := srv.database.RevokeRefreshToken(r.Context(), database.RevokeRefreshTokenParams{
+		Token: refreshToken,
+		RevokedAt: sql.NullTime{
+			Time:  time.Now().UTC(),
+			Valid: true,
+		},
+	}); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			srv.respondWithUnauthorizedError(w)
+		} else {
+			srv.logger.Printf("error revoking refresh token: %s", err)
+			srv.respondWithInternalServerError(w)
+		}
+		return
+	}
+
+	w.WriteHeader(http.StatusNoContent)
 }
 
 func (srv *server) handleMetrics(w http.ResponseWriter, r *http.Request) {
