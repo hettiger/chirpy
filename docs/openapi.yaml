@@ -238,6 +238,8 @@ paths:
       summary: Handle Polka webhooks
       tags:
         - webhooks
+      security:
+        - APIKey: []
       requestBody:
         description: Webhook
         required: true
@@ -248,6 +250,8 @@ paths:
       responses:
         "204":
           $ref: "#/components/responses/204"
+        "401":
+          $ref: "#/components/responses/401"
         "404":
           $ref: "#/components/responses/404"
         "500":
@@ -282,6 +286,13 @@ components:
     RefreshToken:
       type: http
       scheme: bearer
+    APIKey:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: >
+        API key with the `ApiKey` prefix.
+        Format: `Authorization: ApiKey <your-api-key>`
   parameters:
     chirpID:
       in: path
