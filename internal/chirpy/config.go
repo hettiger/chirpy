@@ -12,11 +12,13 @@ type config struct {
 	chirpMaxLen int
 	platform    string
 	jwtSecret   string
+	polkaKey    string
 }
 
 func newConfig() config {
 	cfg := config{
 		jwtSecret: os.Getenv("JWT_SECRET"),
+		polkaKey:  os.Getenv("POLKA_KEY"),
 	}
 	flag.StringVar(&cfg.host, "host", "", "host to listen on")
 	flag.UintVar(&cfg.port, "port", 8080, "port to listen on")
