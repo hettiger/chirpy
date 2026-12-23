@@ -56,13 +56,20 @@ func newHTTPServer(host string, port uint, router http.Handler) *http.Server {
 	}
 }
 
-var ErrMissingJWTSecret = errors.New("JWT_SECRET is required (run: make key-generate)")
+var (
+	ErrMissingJWTSecret = errors.New("JWT_SECRET is required (run: make key-generate)")
+	ErrMissingPolkaKey  = errors.New("POLKA_KEY is required")
+)
 
 func Run(templates, public fs.FS, docs fs.FS) error {
 	cfg := newConfig()
 
 	if cfg.jwtSecret == "" {
 		return ErrMissingJWTSecret
+	}
+
+	if cfg.polkaKey == "" {
+		return ErrMissingPolkaKey
 	}
 
 	if cfg.dev {
