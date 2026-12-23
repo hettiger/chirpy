@@ -276,7 +276,7 @@ func (srv *server) handlePolkaWebhook(w http.ResponseWriter, r *http.Request) {
 
 	params, err := decodeRequestBody[parameters](r, srv.logger)
 	if err != nil {
-		srv.respondWithDecodeError(w)
+		w.WriteHeader(http.StatusNoContent)
 		return
 	}
 
