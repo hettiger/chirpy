@@ -266,7 +266,7 @@ func (srv *server) handleLogin(w http.ResponseWriter, r *http.Request) {
 
 func (srv *server) handlePolkaWebhook(w http.ResponseWriter, r *http.Request) {
 	apiKey, err := auth.GetAPIKey(r.Header)
-	if err != nil || apiKey != srv.config.polkaKey {
+	if err != nil || !auth.CheckAPIKey(apiKey, srv.config.polkaKey) {
 		srv.respondWithUnauthorizedError(w)
 		return
 	}

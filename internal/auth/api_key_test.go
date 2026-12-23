@@ -38,3 +38,26 @@ func TestGetAPIKey(t *testing.T) {
 		})
 	}
 }
+
+func TestCheckAPIKey(t *testing.T) {
+	tests := []struct {
+		name      string
+		inputKey  string
+		secretKey string
+		want      bool
+	}{
+		{"equal", "secret", "secret", true},
+		{"not equal", "foo", "bar", false},
+		{"empty key", "", "secret", false},
+		{"empty secret", "secret", "", false},
+		{"both empty", "", "", false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := auth.CheckAPIKey(tt.inputKey, tt.secretKey)
+			if got != tt.want {
+				t.Errorf("CheckAPIKey() = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}

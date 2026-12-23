@@ -1,6 +1,7 @@
 package auth
 
 import (
+	"crypto/subtle"
 	"errors"
 	"net/http"
 	"regexp"
@@ -25,4 +26,12 @@ func GetAPIKey(headers http.Header) (string, error) {
 	}
 
 	return matches[1], nil
+}
+
+func CheckAPIKey(inputKey, secretKey string) bool {
+	if secretKey == "" {
+		return false
+	}
+
+	return subtle.ConstantTimeCompare([]byte(inputKey), []byte(secretKey)) == 1
 }
