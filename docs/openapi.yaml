@@ -13,6 +13,8 @@ tags:
     description: Chirps
   - name: users
     description: Users
+  - name: webhooks
+    description: Webhooks
   - name: admin
     description: Admin
 paths:
@@ -230,6 +232,26 @@ paths:
           $ref: "#/components/responses/401"
         "500":
           $ref: "#/components/responses/500"
+  /api/polka/webhooks:
+    post:
+      operationId: polkaWebhook
+      summary: Handle Polka webhooks
+      tags:
+        - webhooks
+      requestBody:
+        description: Webhook
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PolkaWebhook"
+      responses:
+        "204":
+          $ref: "#/components/responses/204"
+        "404":
+          $ref: "#/components/responses/404"
+        "500":
+          $ref: "#/components/responses/500"
   /admin/reset:
     post:
       operationId: reset
@@ -307,6 +329,15 @@ components:
       allOf:
         - $ref: "#/components/schemas/Resource"
         - $ref: "#/components/schemas/UserCredentials"
+        - type: object
+          required:
+            - is_chirpy_red
+          properties:
+            is_chirpy_red:
+              description: Chirpy Red subscription status
+              type: boolean
+              example: false
+              readOnly: true
     UserCredentials:
       type: object
       required:
@@ -374,6 +405,38 @@ components:
               description: ID of the user who created the chirp
               example: 50746277-23c6-4d85-a890-564c0044c2fb
               readOnly: true
+    PolkaWebhook:
+      description: Polka Webhook
+      oneOf:
+        - $ref: "#/components/schemas/PolkaWebhookUserUpgraded"
+      discriminator:
+        propertyName: event
+        mapping:
+          user.upgraded: "#/components/schemas/PolkaWebhookUserUpgraded"
+    PolkaWebhookUserUpgraded:
+      description: Polka `user.upgraded` webhook
+      type: object
+      required:
+        - event
+        - data
+      properties:
+        event:
+          description: Event key
+          type: string
+          const: user.upgraded
+        data:
+          $ref: "#/components/schemas/PolkaWebhookUserIDData"
+    PolkaWebhookUserIDData:
+      type: object
+      description: Webhook event data
+      required:
+        - user_id
+      properties:
+        user_id:
+          description: User ID
+          type: string
+          format: uuid
+          example: 3311741c-680c-4546-99f3-fc9efac2036c
   responses:
     "204":
       description: No content

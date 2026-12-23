@@ -21,6 +21,10 @@ func (srv *server) respondWithDecodeError(w http.ResponseWriter) {
 	srv.respondWithError(w, http.StatusBadRequest, "Invalid or missing request parameters")
 }
 
+func (srv *server) respondWithNotFoundError(w http.ResponseWriter, subject string) {
+	srv.respondWithError(w, http.StatusNotFound, subject+" does not exist")
+}
+
 func (srv *server) respondWithInternalServerError(w http.ResponseWriter) {
 	srv.respondWithError(w, http.StatusInternalServerError, "Something went wrong")
 }

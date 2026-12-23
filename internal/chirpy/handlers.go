@@ -41,7 +41,7 @@ func (srv *server) handleGetChirp(w http.ResponseWriter, r *http.Request) {
 	chirp, err := srv.database.GetChirp(r.Context(), id)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			srv.respondWithError(w, http.StatusNotFound, "Chirp does not exist")
+			srv.respondWithNotFoundError(w, "Chirp")
 		} else {
 			srv.logger.Printf("error getting chirp: %s", err)
 			srv.respondWithInternalServerError(w)
@@ -64,7 +64,7 @@ func (srv *server) handleDeleteChirp(w http.ResponseWriter, r *http.Request) {
 	chirp, err := srv.database.GetChirp(r.Context(), id)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			srv.respondWithError(w, http.StatusNotFound, "Chirp does not exist")
+			srv.respondWithNotFoundError(w, "Chirp")
 		} else {
 			srv.logger.Printf("error getting chirp: %s", err)
 			srv.respondWithInternalServerError(w)
@@ -262,6 +262,43 @@ func (srv *server) handleLogin(w http.ResponseWriter, r *http.Request) {
 	}
 
 	srv.respondWithJSON(w, http.StatusOK, newLoginFromDB(dbUser, token, refreshToken))
+}
+
+func (srv *server) handlePolkaWebhook(w http.ResponseWriter, r *http.Request) {
+	type data struct {
+		UserID uuid.UUID `json:"user_id"`
+	}
+
+	type parameters struct {
+		Event string `json:"event"`
+		Data  data   `json:"data"`
+	}
+
+	params, err := decodeRequestBody[parameters](r, srv.logger)
+	if err != nil {
+		srv.respondWithDecodeError(w)
+		return
+	}
+
+	if params.Event != "user.upgraded" {
+		w.WriteHeader(http.StatusNoContent)
+		return
+	}
+
+	if _, err := srv.database.UpdateUserIsChirpyRed(r.Context(), database.UpdateUserIsChirpyRedParams{
+		ID:          params.Data.UserID,
+		IsChirpyRed: true,
+	}); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			srv.respondWithNotFoundError(w, "User")
+		} else {
+			srv.logger.Printf("error updating user is chirpy red status: %s", err)
+			srv.respondWithInternalServerError(w)
+		}
+		return
+	}
+
+	w.WriteHeader(http.StatusNoContent)
 }
 
 func (srv *server) handleRefresh(w http.ResponseWriter, r *http.Request) {

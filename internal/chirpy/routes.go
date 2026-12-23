@@ -19,6 +19,8 @@ func (srv *server) registerRoutes() {
 	srv.router.HandleFunc("DELETE /api/chirps/{chirpID}", srv.middlewareAuth(srv.handleDeleteChirp))
 	srv.router.HandleFunc("POST /api/chirps", srv.middlewareAuth(srv.handleCreateChirp))
 
+	srv.router.HandleFunc("POST /api/polka/webhooks", srv.handlePolkaWebhook)
+
 	srv.router.HandleFunc("POST /api/users", srv.handleCreateUser)
 	srv.router.HandleFunc("PUT /api/users", srv.middlewareAuth(srv.handleUpdateUser))
 	srv.router.HandleFunc("POST /api/login", srv.handleLogin)

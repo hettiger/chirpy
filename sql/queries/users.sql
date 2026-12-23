@@ -9,6 +9,12 @@ SET updated_at = NOW(), email = $2, hashed_password = $3
 WHERE id = $1
 RETURNING *;
 
+-- name: UpdateUserIsChirpyRed :one
+UPDATE users
+SET is_chirpy_red = $2
+WHERE id = $1
+RETURNING *;
+
 -- name: FindUserByEmail :one
 SELECT * FROM users WHERE email = $1;
 
