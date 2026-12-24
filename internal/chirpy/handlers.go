@@ -21,7 +21,18 @@ func (srv *server) handleHealthz(w http.ResponseWriter, r *http.Request) {
 }
 
 func (srv *server) handleGetChirps(w http.ResponseWriter, r *http.Request) {
-	chirps, err := srv.database.GetChirps(r.Context())
+	var authorID uuid.NullUUID
+	if r.URL.Query().Has("author_id") {
+		if id, err := uuid.Parse(r.URL.Query().Get("author_id")); err == nil {
+			authorID.UUID = id
+			authorID.Valid = true
+		} else {
+			srv.respondWithError(w, http.StatusBadRequest, "author_id is not a valid UUID")
+			return
+		}
+	}
+
+	chirps, err := srv.database.GetChirps(r.Context(), authorID)
 	if err != nil {
 		srv.logger.Printf("error getting all chirps: %s", err)
 		srv.respondWithInternalServerError(w)

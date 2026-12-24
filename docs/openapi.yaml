@@ -38,6 +38,8 @@ paths:
       summary: Get all chirps
       tags:
         - chirps
+      parameters:
+        - $ref: "#/components/parameters/authorID"
       responses:
         "200":
           description: OK
@@ -47,6 +49,8 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/Chirp"
+        "400":
+          $ref: "#/components/responses/400"
         "500":
           $ref: "#/components/responses/500"
     post:
@@ -302,6 +306,14 @@ components:
         format: uuid
       required: true
       description: Chirp ID
+    authorID:
+      name: author_id
+      in: query
+      description: Filters chirps by author
+      schema:
+        type: string
+        format: uuid
+        example: 50746277-23c6-4d85-a890-564c0044c2fb
   schemas:
     Error:
       type: object

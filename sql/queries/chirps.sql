@@ -4,7 +4,9 @@ VALUES (gen_random_uuid(), NOW(), NOW(), $1, $2)
 RETURNING *;
 
 -- name: GetChirps :many
-SELECT * FROM chirps ORDER BY created_at ASC;
+SELECT * FROM chirps
+WHERE (sqlc.narg('author_id')::UUID IS NULL OR user_id = sqlc.narg('author_id'))
+ORDER BY created_at ASC;
 
 -- name: GetChirp :one
 SELECT * FROM chirps WHERE id = $1;
