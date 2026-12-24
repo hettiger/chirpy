@@ -6,7 +6,9 @@ RETURNING *;
 -- name: GetChirps :many
 SELECT * FROM chirps
 WHERE (sqlc.narg('author_id')::UUID IS NULL OR user_id = sqlc.narg('author_id'))
-ORDER BY created_at ASC;
+ORDER BY
+    CASE WHEN @sort::sort_order = 'asc' THEN created_at END ASC,
+    CASE WHEN @sort::sort_order = 'desc' THEN created_at END DESC;
 
 -- name: GetChirp :one
 SELECT * FROM chirps WHERE id = $1;

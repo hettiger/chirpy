@@ -32,7 +32,20 @@ func (srv *server) handleGetChirps(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	chirps, err := srv.database.GetChirps(r.Context(), authorID)
+	sort := database.SortOrderAsc
+	if r.URL.Query().Has("sort") {
+		sortRAW := r.URL.Query().Get("sort")
+		if sortRAW != "asc" && sortRAW != "desc" {
+			srv.respondWithError(w, http.StatusBadRequest, "sort must be asc or desc")
+			return
+		}
+		sort = database.SortOrder(sortRAW)
+	}
+
+	chirps, err := srv.database.GetChirps(r.Context(), database.GetChirpsParams{
+		AuthorID: authorID,
+		Sort:     sort,
+	})
 	if err != nil {
 		srv.logger.Printf("error getting all chirps: %s", err)
 		srv.respondWithInternalServerError(w)

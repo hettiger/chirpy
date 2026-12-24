@@ -40,6 +40,7 @@ paths:
         - chirps
       parameters:
         - $ref: "#/components/parameters/authorID"
+        - $ref: "#/components/parameters/sort"
       responses:
         "200":
           description: OK
@@ -309,11 +310,21 @@ components:
     authorID:
       name: author_id
       in: query
-      description: Filters chirps by author
+      description: Filters resources by author ID
       schema:
         type: string
         format: uuid
         example: 50746277-23c6-4d85-a890-564c0044c2fb
+    sort:
+      name: sort
+      in: query
+      description: Sort order
+      schema:
+        type: string
+        default: asc
+        enum:
+          - asc
+          - desc
   schemas:
     Error:
       type: object
